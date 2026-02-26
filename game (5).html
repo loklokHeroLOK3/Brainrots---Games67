@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🌊 BRAINROT ESCAPE 3D</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:#000;overflow:hidden;width:100vw;height:100vh;font-family:'Nunito',sans-serif;user-select:none;}
+#c{position:fixed;inset:0;width:100%;height:100%;}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:500;}
+.screen.on{display:flex;}
+#home{background:radial-gradient(ellipse at 50% 20%,#1a2a6c,#0a0a1a);}
+.htitle{font-family:'Fredoka One',cursive;font-size:clamp(2rem,7vw,3.5rem);text-align:center;background:linear-gradient(135deg,#FFD700,#FF8C00,#FF4500);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 30px rgba(255,140,0,.6));line-height:1.1;}
+.hsub{color:rgba(255,255,255,.5);font-size:.8rem;letter-spacing:4px;text-transform:uppercase;margin:8px 0 20px;}
+.parade{overflow:hidden;white-space:nowrap;font-size:1.6rem;margin:8px 0;max-width:90vw;}
+.parade-inner{display:inline-block;animation:march 12s linear infinite;}
+@keyframes march{from{transform:translateX(100vw);}to{transform:translateX(-100%);}}
+.playbtn{padding:16px 44px;background:linear-gradient(135deg,#FFD700,#FF8C00);color:#1a0000;font-family:'Fredoka One',cursive;font-size:1.3rem;border:none;border-radius:50px;cursor:pointer;box-shadow:0 0 40px rgba(255,165,0,.5);animation:pulse 1.8s infinite;margin-top:12px;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:10px 0;max-width:340px;}
+.feat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 8px;font-size:.65rem;color:rgba(255,255,255,.8);text-align:center;}
+/* Join form */
+.join-form{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:12px;width:100%;max-width:300px;}
+.join-input{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2);border-radius:10px;padding:10px 16px;color:white;font-family:'Fredoka One',cursive;font-size:1rem;width:100%;text-align:center;}
+.join-input::placeholder{color:rgba(255,255,255,.3);}
+.admin-row{display:flex;gap:8px;width:100%;}
+#goscreen{background:rgba(0,20,100,.97);}
+.gotitle{font-family:'Fredoka One',cursive;font-size:2.2rem;color:white;text-shadow:0 0 30px cyan;margin:8px 0;}
+.gosub{color:rgba(255,255,255,.6);font-size:.85rem;margin-bottom:20px;text-align:center;max-width:300px;}
+.gobtn{padding:12px 34px;font-family:'Fredoka One',cursive;font-size:1rem;border:none;border-radius:40px;cursor:pointer;margin:4px;}
+.gobtn.gold{background:linear-gradient(135deg,#FFD700,#FF8C00);color:#1a0000;}
+.gobtn.dark{background:rgba(255,255,255,.1);color:white;}
+/* HUD */
+#hud{position:fixed;top:0;left:0;right:0;z-index:50;pointer-events:none;display:none;}
+#toprow{display:flex;gap:5px;padding:6px;flex-wrap:wrap;}
+.hbox{background:rgba(0,0,0,.82);border:2px solid rgba(255,255,255,.2);border-radius:10px;padding:3px 9px;backdrop-filter:blur(6px);}
+.hlbl{font-size:7px;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.4);}
+.hval{font-family:'Fredoka One',cursive;font-size:15px;color:#FFD700;line-height:1.1;}
+#wavewrap{height:12px;margin:0 6px 3px;background:rgba(0,0,0,.5);border-radius:6px;border:2px solid rgba(100,180,255,.3);overflow:hidden;}
+#wavebar{height:100%;width:0%;background:linear-gradient(90deg,#3b82f6,#06b6d4);transition:width .15s;}
+#warntext{text-align:center;font-size:7px;color:rgba(255,255,255,.4);letter-spacing:2px;padding-bottom:3px;}
+#xhair{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:51;color:white;font-size:22px;text-shadow:1px 1px 4px black;line-height:1;display:none;}
+#invbar{position:fixed;bottom:155px;left:50%;transform:translateX(-50%);display:flex;gap:4px;z-index:50;pointer-events:none;}
+.islot{width:50px;height:50px;border-radius:8px;background:rgba(0,0,0,.82);border:2px solid rgba(255,255,255,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;}
+.islot.full{border-color:#FFD700;background:rgba(255,215,0,.15);}
+#prompt{position:fixed;bottom:235px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.92);border:2px solid #4ade80;border-radius:10px;padding:5px 16px;font-family:'Fredoka One',cursive;font-size:.78rem;color:#4ade80;pointer-events:none;z-index:51;display:none;white-space:nowrap;max-width:90vw;text-align:center;}
+#notif{position:fixed;top:38%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.93);border:2px solid #FFD700;border-radius:14px;padding:9px 20px;font-family:'Fredoka One',cursive;font-size:.88rem;color:#FFD700;z-index:300;pointer-events:none;opacity:0;transition:opacity .3s;text-align:center;max-width:320px;}
+#secretbanner{position:fixed;top:26%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,rgba(180,0,200,.95),rgba(60,0,180,.95));border:3px solid #ff00ff;border-radius:18px;padding:14px 26px;font-family:'Fredoka One',cursive;font-size:.95rem;color:white;z-index:300;pointer-events:none;opacity:0;transition:opacity .5s;text-align:center;box-shadow:0 0 50px rgba(255,0,255,.6);}
+#eventbanner{position:fixed;top:20%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,rgba(255,140,0,.95),rgba(200,0,0,.9));border:3px solid #FFD700;border-radius:18px;padding:14px 26px;font-family:'Fredoka One',cursive;font-size:1rem;color:white;z-index:300;pointer-events:none;opacity:0;transition:opacity .5s;text-align:center;box-shadow:0 0 50px rgba(255,165,0,.5);}
+#areabanner{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Fredoka One',cursive;font-size:1.8rem;color:white;text-shadow:0 0 30px gold;pointer-events:none;z-index:51;opacity:0;transition:opacity .5s;text-align:center;}
+#shelterindicator{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,40,80,.95);border:3px solid #06b6d4;border-radius:18px;padding:16px 32px;font-family:'Fredoka One',cursive;font-size:.95rem;color:#06b6d4;z-index:300;pointer-events:none;display:none;text-align:center;box-shadow:0 0 30px rgba(6,182,212,.4);}
+/* CHAT */
+#chatbox{position:fixed;bottom:155px;right:8px;width:200px;z-index:50;pointer-events:none;}
+#chatmsgs{max-height:100px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;}
+.chatmsg{background:rgba(0,0,0,.75);border-radius:6px;padding:3px 7px;font-size:.65rem;color:white;word-break:break-word;}
+.chatmsg .cn{color:#FFD700;font-weight:900;}
+#chatinput{width:100%;background:rgba(0,0,0,.75);border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:4px 8px;color:white;font-size:.7rem;pointer-events:all;display:none;}
+/* Admin panel */
+.admbtn{background:linear-gradient(135deg,#FFD700,#FF8C00);color:#000;border:none;border-radius:8px;padding:7px 13px;margin:2px;cursor:pointer;font-family:'Fredoka One',cursive;font-size:.75rem;}
+.admbtn:active{transform:scale(.94);}
+/* Controls */
+#ctrlwrap{position:fixed;bottom:8px;left:0;right:0;display:none;justify-content:space-between;align-items:flex-end;padding:0 8px;z-index:50;}
+.dpad{position:relative;width:126px;height:126px;}
+.dbn{position:absolute;width:40px;height:40px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.35);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;pointer-events:all;touch-action:none;}
+#dU{top:0;left:43px;} #dD{bottom:0;left:43px;} #dL{top:43px;left:0;} #dR{top:43px;right:0;}
+.abtns{display:flex;flex-direction:column;gap:5px;align-items:flex-end;}
+.abtn{padding:8px 13px;border-radius:38px;font-family:'Fredoka One',cursive;font-size:12px;cursor:pointer;pointer-events:all;border:none;box-shadow:0 3px 12px rgba(0,0,0,.5);}
+.abtn:active{transform:scale(.93);}
+#bcollect{background:linear-gradient(135deg,#10b981,#059669);color:white;}
+#bshelter{background:linear-gradient(135deg,#06b6d4,#0284c7);color:white;}
+#badmin{background:linear-gradient(135deg,#FFD700,#FF8C00);color:#1a0000;}
+.lookzone{width:110px;height:110px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.18);border-radius:50%;touch-action:none;cursor:pointer;pointer-events:all;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.3);font-size:9px;letter-spacing:1px;}
+/* Panels */
+.panel{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:200;display:none;flex-direction:column;padding:14px;overflow-y:auto;}
+.panel.open{display:flex;}
+.ptop{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;}
+.ptitle{font-family:'Fredoka One',cursive;font-size:1.4rem;color:#FFD700;}
+.pcoins{font-size:.78rem;color:#4ade80;font-weight:900;margin-bottom:8px;}
+.pclosebtn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:white;padding:5px 12px;border-radius:14px;cursor:pointer;font-size:.75rem;}
+.bgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px;}
+.bslot{background:rgba(255,255,255,.05);border:2px dashed rgba(255,255,255,.2);border-radius:10px;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.5rem;cursor:pointer;position:relative;transition:all .15s;}
+.bslot.occ{border-style:solid;border-color:rgba(255,215,0,.5);background:rgba(255,215,0,.08);}
+.bslot:active{transform:scale(.95);}
+.binc{position:absolute;bottom:1px;right:3px;font-size:6px;color:#4ade80;font-weight:900;}
+.blvl{position:absolute;top:1px;left:3px;font-size:7px;color:#FFD700;font-weight:900;}
+.bmut{position:absolute;top:1px;right:3px;font-size:8px;}
+.ucard,.shopcard{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px;margin-bottom:7px;display:flex;align-items:center;gap:9px;}
+.uico,.shopico{font-size:1.7rem;min-width:1.8rem;text-align:center;}
+.uinf,.shopinf{flex:1;}
+.unm,.shopnm{font-size:.85rem;font-weight:900;color:white;}
+.udsc,.shopdsc{font-size:.62rem;color:rgba(255,255,255,.5);}
+.ucst,.shopcst{font-size:.7rem;color:#FFD700;margin-top:2px;font-weight:900;}
+.ubuy,.shopbuy{padding:7px 12px;border-radius:14px;font-family:'Fredoka One',cursive;font-size:.75rem;cursor:pointer;border:none;white-space:nowrap;min-width:64px;}
+.ubuy{background:linear-gradient(135deg,#10b981,#059669);color:white;}
+.shopbuy{background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:white;}
+.ubuy.locked,.shopbuy.locked{background:rgba(255,255,255,.08)!important;color:rgba(255,255,255,.3)!important;cursor:not-allowed!important;}
+/* Minimap */
+#minimap{position:fixed;top:88px;right:6px;border:2px solid rgba(255,255,255,.2);border-radius:8px;z-index:50;display:none;}
+/* Shift lock btn */
+#shiftlockbtn{position:fixed;top:6px;right:6px;z-index:60;background:rgba(0,0,0,.82);border:2px solid rgba(255,255,255,.25);border-radius:10px;padding:4px 10px;cursor:pointer;font-family:'Fredoka One',cursive;font-size:12px;color:rgba(255,255,255,.45);display:none;user-select:none;}
+/* Player tags */
+.player-tag{position:fixed;pointer-events:none;z-index:52;font-family:'Fredoka One',cursive;font-size:.7rem;color:white;text-shadow:1px 1px 3px black;white-space:nowrap;transform:translate(-50%,-100%);background:rgba(0,0,0,.6);padding:2px 6px;border-radius:6px;}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home" class="screen on">
+  <div style="z-index:1;display:flex;flex-direction:column;align-items:center;padding:14px;max-width:380px;">
+    <div style="font-size:2.8rem;filter:drop-shadow(0 0 20px rgba(0,150,255,.8))">🌊</div>
+    <div class="htitle">BRAINROT<br>ESCAPE 3D</div>
+    <div class="hsub">Local Multiplayer • First Person</div>
+    <div class="parade"><span class="parade-inner">🐧 Uncommon • 🐊 Common • 🍎 Epic • 🐉 Legendary • 🌈 Mythic • 🌌 Cosmic • 💀 Secret • 💥 Ultra • ✨ DIVINE</span></div>
+    <div class="feats">
+      <div class="feat">9 Rarities</div><div class="feat">🌊 Multi-Waves</div>
+      <div class="feat">⚡ Speed Upgrades</div><div class="feat">✨ Mutations</div>
+      <div class="feat">🏠 Physical Base</div><div class="feat">🛒 Physical Shop</div>
+      <div class="feat">🎲 Random Events</div><div class="feat">👥 Multiplayer</div>
+    </div>
+    <div class="join-form">
+      <input class="join-input" id="nameInput" placeholder="Your name..." maxlength="16">
+      <input class="join-input" id="serverInput" placeholder="Render URL or IP (blank = auto)" maxlength="80">
+      <div class="admin-row">
+        <input class="join-input" id="adminInput" placeholder="Admin code (optional)" style="flex:1;">
+      </div>
+      <button class="playbtn" onclick="startGame()">▶ PLAY!</button>
+    </div>
+    <div style="margin-top:10px;font-size:.58rem;color:rgba(255,255,255,.2);text-align:center;">WASD/D-Pad=move • Mouse/LookPad=look • E=collect/deposit • SHIFT=shift-lock</div>
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div id="goscreen" class="screen">
+  <div style="font-size:3rem">🌊</div>
+  <div class="gotitle">SWEPT AWAY!</div>
+  <div class="gosub" id="gosub">You lost your carried brainrots — but your base is safe!</div>
+  <button class="gobtn gold" onclick="respawn()">🔄 Respawn</button>
+  <button class="gobtn dark" onclick="goHome()">🏠 Home</button>
+</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div id="toprow">
+    <div class="hbox"><div class="hlbl">💰 Coins</div><div class="hval" id="vcoins">0</div></div>
+    <div class="hbox"><div class="hlbl">🎒 Carry</div><div class="hval" id="vcarry">0/3</div></div>
+    <div class="hbox"><div class="hlbl">⚡ Speed</div><div class="hval" id="vspeed">1x</div></div>
+    <div class="hbox"><div class="hlbl">📍 Zone</div><div class="hval" id="vzone">Base</div></div>
+    <div class="hbox" id="adminbadge" style="display:none;border-color:#FFD700;"><div class="hlbl">👑</div><div class="hval" style="color:#FFD700;">ADMIN</div></div>
+  </div>
+  <div id="wavewrap"><div id="wavebar"></div></div>
+  <div id="warntext">🌊 WAVE ALERT</div>
+</div>
+<div id="xhair">+</div>
+<div id="invbar"></div>
+<div id="prompt"></div>
+<div id="notif"></div>
+<div id="secretbanner"></div>
+<div id="eventbanner"></div>
+<div id="areabanner"></div>
+<div id="shelterindicator"></div>
+<div id="shiftlockbtn" onclick="toggleShiftLock()">🔓 Shift Lock</div>
+<canvas id="minimap" width="80" height="80"></canvas>
+<div id="chatbox"><div id="chatmsgs"></div><input id="chatinput" placeholder="Press T to chat..."></div>
+<!-- FULL ADMIN PANEL -->
+<div id="adminpanel" style="position:fixed;inset:0;background:rgba(0,0,0,.97);z-index:800;display:none;flex-direction:column;overflow-y:auto;padding:16px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+    <div style="font-family:'Fredoka One',cursive;font-size:1.6rem;background:linear-gradient(135deg,#FFD700,#ff4500);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">👑 ADMIN PANEL</div>
+    <button onclick="toggleAdmin()" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:white;padding:7px 14px;border-radius:10px;cursor:pointer;font-family:'Fredoka One',cursive;">✕ Close</button>
+  </div>
+  <!-- FLY + SPEED -->
+  <div style="background:rgba(255,215,0,.08);border:1px solid rgba(255,215,0,.3);border-radius:12px;padding:12px;margin-bottom:10px;">
+    <div style="font-family:'Fredoka One',cursive;color:#FFD700;margin-bottom:8px;">✈️ Movement</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+      <button class="admbtn" onclick="flyMode=!flyMode;notify(flyMode?'✈️ Flying ON! SPACE=up C=down':'🦶 Walking mode','#FFD700');">✈️ Toggle Fly</button>
+      <button class="admbtn" onclick="playerBody.y=50;notify('🚀 Teleported to sky!','#38bdf8');">🚀 Jump to Sky</button>
+      <button class="admbtn" onclick="playerBody.x=0;playerBody.z=60;playerBody.y=PH;notify('🏠 Teleported to base!','#22c55e');">🏠 Go to Base</button>
+    </div>
+    <div style="color:rgba(255,255,255,.6);font-size:.72rem;margin-bottom:6px;">Admin Speed Multiplier: <span id="adminSpdVal">1x</span></div>
+    <input type="range" min="1" max="50" value="1" style="width:100%;accent-color:#FFD700;" oninput="adminSpeedMult=parseFloat(this.value);document.getElementById('adminSpdVal').textContent=this.value+'x';">
+    <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
+      <button class="admbtn" onclick="adminSpeedMult=1;document.querySelector('#adminpanel input[type=range]').value=1;document.getElementById('adminSpdVal').textContent='1x';">Reset Speed</button>
+      <button class="admbtn" onclick="adminSpeedMult=20;document.querySelector('#adminpanel input[type=range]').value=20;document.getElementById('adminSpdVal').textContent='20x';">⚡ Turbo</button>
+    </div>
+  </div>
+  <!-- COINS + EVENTS -->
+  <div style="background:rgba(255,215,0,.08);border:1px solid rgba(255,215,0,.3);border-radius:12px;padding:12px;margin-bottom:10px;">
+    <div style="font-family:'Fredoka One',cursive;color:#FFD700;margin-bottom:8px;">💰 Coins & Events</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="admbtn" onclick="coins+=1000000;updateHUD();notify('💰 +1M coins!','#FFD700');">+1M Coins</button>
+      <button class="admbtn" onclick="coins+=1000000000;updateHUD();notify('💰 +1B coins!','#FFD700');">+1B Coins</button>
+      <button class="admbtn" onclick="coins=0;updateHUD();notify('💸 Coins wiped','#ef4444');">Wipe Coins</button>
+      <button class="admbtn" onclick="adminCmd('mutationStorm')">🌪️ Mutation Storm</button>
+      <button class="admbtn" onclick="adminCmd('megaWave')">🌊 Mega Wave</button>
+      <button class="admbtn" onclick="adminCmd('coinSurge')">💰 Coin Surge</button>
+      <button class="admbtn" onclick="adminCmd('speedFrenzy')">⚡ Speed Frenzy</button>
+      <button class="admbtn" onclick="triggerRandomEvent()">🎲 Random Event</button>
+    </div>
+  </div>
+  <!-- SPAWN BRAINROT -->
+  <div style="background:rgba(138,43,226,.15);border:1px solid rgba(138,43,226,.4);border-radius:12px;padding:12px;margin-bottom:10px;">
+    <div style="font-family:'Fredoka One',cursive;color:#c084fc;margin-bottom:8px;">🐊 Spawn Brainrot</div>
+    <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;align-items:center;">
+      <select id="adminBrainrotPick" style="flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:white;padding:7px;border-radius:8px;font-family:'Fredoka One',cursive;font-size:.8rem;"></select>
+      <button class="admbtn" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);" onclick="adminSpawnBrainrot()">Spawn!</button>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="admbtn" onclick="adminSpawnUltraDivine()">🌠 Spawn Artherini</button>
+      <button class="admbtn" onclick="spawnDivine()">✨ Spawn Divine</button>
+      <button class="admbtn" onclick="spawnUltra()">💥 Spawn Ultra</button>
+      <button class="admbtn" onclick="triggerMutationEvent()">🧬 Mutate World</button>
+    </div>
+  </div>
+  <!-- GIVE TO BASE -->
+  <div style="background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);border-radius:12px;padding:12px;margin-bottom:10px;">
+    <div style="font-family:'Fredoka One',cursive;color:#4ade80;margin-bottom:8px;">📦 Give to Base</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <select id="adminGivePick" style="flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:white;padding:7px;border-radius:8px;font-family:'Fredoka One',cursive;font-size:.8rem;"></select>
+      <button class="admbtn" style="background:linear-gradient(135deg,#10b981,#059669);" onclick="adminGiveToBase()">Place in Base!</button>
+    </div>
+    <button class="admbtn" style="margin-top:6px;" onclick="adminFillBase()">💥 Fill All Base Slots</button>
+  </div>
+  <!-- WHEEL BUTTON -->
+  <div style="background:rgba(255,105,180,.1);border:1px solid rgba(255,105,180,.3);border-radius:12px;padding:12px;margin-bottom:10px;">
+    <div style="font-family:'Fredoka One',cursive;color:#ff69b4;margin-bottom:8px;">🎡 Spin Wheel</div>
+    <div style="font-size:.68rem;color:rgba(255,255,255,.4);margin-bottom:8px;">0.5% Ultra-Divine • 5% Divine • 10% Ultra • 84.5% Coins (up to 10M)</div>
+    <button class="admbtn" style="background:linear-gradient(135deg,#ff69b4,#8b5cf6);width:100%;font-size:1rem;" onclick="openWheel()">🎡 Open Spin Wheel</button>
+  </div>
+  <div style="font-size:.6rem;color:rgba(255,255,255,.15);text-align:center;margin-top:4px;">Admin Code: BRAINROT_ADMIN</div>
+</div>
+
+<!-- SPIN WHEEL OVERLAY -->
+<div id="wheelOverlay" style="position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:900;display:none;flex-direction:column;align-items:center;justify-content:center;">
+  <div style="font-family:'Fredoka One',cursive;font-size:1.8rem;color:#FFD700;margin-bottom:6px;">🎡 SPIN THE WHEEL</div>
+  <div style="font-size:.7rem;color:rgba(255,255,255,.4);margin-bottom:16px;">0.5% Ultra-Divine • 5% Divine • 10% Ultra • rest = coins!</div>
+  <canvas id="wheelCanvas" width="280" height="280" style="border-radius:50%;box-shadow:0 0 40px rgba(255,215,0,.5);"></canvas>
+  <div id="wheelPointer" style="font-size:2rem;margin:-10px 0 10px;filter:drop-shadow(0 0 8px gold);">▼</div>
+  <div id="wheelResult" style="font-family:'Fredoka One',cursive;font-size:1.1rem;color:white;min-height:36px;text-align:center;margin-bottom:12px;"></div>
+  <button id="wheelSpinBtn" onclick="spinWheel()" style="background:linear-gradient(135deg,#FFD700,#ff4500);color:#000;border:none;border-radius:50px;padding:14px 48px;font-family:'Fredoka One',cursive;font-size:1.2rem;cursor:pointer;box-shadow:0 0 30px rgba(255,165,0,.6);">🎰 SPIN!</button>
+  <button onclick="closeWheel()" style="margin-top:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:white;padding:8px 24px;border-radius:14px;cursor:pointer;font-family:'Fredoka One',cursive;">Close</button>
+</div>
+
+<!-- CONTROLS -->
+<div id="ctrlwrap">
+  <div class="dpad">
+    <div class="dbn" id="dU">▲</div><div class="dbn" id="dD">▼</div>
+    <div class="dbn" id="dL">◀</div><div class="dbn" id="dR">▶</div>
+  </div>
+  <div class="lookzone" id="lookzone">LOOK</div>
+  <div class="abtns">
+    <button class="abtn" id="bcollect" onclick="tryCollect()">🤲 COLLECT</button>
+    <button class="abtn" id="bshelter" onclick="tryShelter()">🛡️ SHELTER</button>
+    <button class="abtn" id="bbase" onclick="openBase()">📦 BASE</button>
+    <button class="abtn" id="bshop" onclick="openShop()">🛒 SHOP</button>
+    <button class="abtn" id="badmin" style="display:none;" onclick="toggleAdmin()">👑 ADMIN</button>
+  </div>
+</div>
+
+<!-- BASE PANEL -->
+<div id="basepanel" class="panel">
+  <div class="ptop"><div class="ptitle">🏠 Your Base</div><button class="pclosebtn" onclick="closeBase()">✕</button></div>
+  <div class="pcoins">💰 <span id="bpcoins">0</span> &nbsp;|&nbsp; 📈 <span id="bpinc">0</span>/sec</div>
+  <div style="font-size:.6rem;color:rgba(255,255,255,.3);margin-bottom:8px;">Tap slot to place from inventory. Tap filled to upgrade/remove.</div>
+  <div class="bgrid" id="bgrid"></div>
+  <div style="font-family:'Fredoka One',cursive;color:#FFD700;margin:8px 0 5px;font-size:.95rem;">⚡ Speed Upgrades</div>
+  <div id="upglist"></div>
+</div>
+
+<!-- SHOP PANEL -->
+<div id="shoppanel" class="panel">
+  <div class="ptop"><div class="ptitle">🛒 Shop</div><button class="pclosebtn" onclick="closeShop()">✕</button></div>
+  <div class="pcoins">💰 <span id="spcoins">0</span> coins</div>
+  <div style="font-family:'Fredoka One',cursive;color:#FFD700;font-size:1rem;margin:8px 0 5px;padding:6px 10px;background:rgba(255,215,0,.1);border-radius:8px;border-left:3px solid #FFD700;">⚡ SPEED UPGRADES</div>
+  <div id="shopspeedlist"></div>
+  <button onclick="closeShop();openWheel();" style="display:block;width:100%;background:linear-gradient(135deg,#ff69b4,#8b5cf6);color:white;border:none;border-radius:12px;padding:12px;font-family:'Fredoka One',cursive;font-size:1rem;cursor:pointer;margin-bottom:10px;">🎡 SPIN THE WHEEL!</button>
+  <div style="font-family:'Fredoka One',cursive;color:#c084fc;font-size:1rem;margin:12px 0 5px;padding:6px 10px;background:rgba(192,132,252,.1);border-radius:8px;border-left:3px solid #c084fc;">🎒 GEAR</div>
+  <div id="shoplist"></div>
+</div>
+
+<canvas id="c"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+'use strict';
+// ═══════════════════════════════════════════════════════════
+//  CONSTANTS & DATA
+// ═══════════════════════════════════════════════════════════
+const ADMIN_CODE = 'BRAINROT_ADMIN';
+
+const ZONES = [
+  { id:'base',     name:'🏠 HOME BASE',      rarity:'Safe',        gC:0x166534, fC:0x22543d, bC:0x22c55e, income:0,           count:0, spawnEvery:0    },
+  { id:'uncommon', name:'🌱 Uncommon Zone',   rarity:'UNCOMMON',    gC:0x065f46, fC:0x047857, bC:0x34d399, income:200,         count:8, spawnEvery:0    },
+  { id:'common',   name:'🌿 Common Zone',     rarity:'COMMON',      gC:0x1e3a5f, fC:0x1e40af, bC:0x9ca3af, income:500,         count:8, spawnEvery:0    },
+  { id:'epic',     name:'🍎 Epic Zone',       rarity:'EPIC',        gC:0x7f1d1d, fC:0x991b1b, bC:0xf87171, income:2500,        count:7, spawnEvery:0    },
+  { id:'legend',   name:'⚡ Legendary Zone',  rarity:'LEGENDARY',   gC:0x78350f, fC:0x92400e, bC:0xf59e0b, income:5000,        count:6, spawnEvery:0    },
+  { id:'mythic',   name:'🔮 Mythic Zone',     rarity:'MYTHIC',      gC:0x4c1d95, fC:0x5b21b6, bC:0xc084fc, income:25000,       count:5, spawnEvery:0    },
+  { id:'cosmic',   name:'🌌 Cosmic Zone',     rarity:'COSMIC',      gC:0x0c4a6e, fC:0x075985, bC:0x38bdf8, income:100000,      count:4, spawnEvery:0    },
+  { id:'secret',   name:'💀 Secret Zone',     rarity:'SECRET',      gC:0x1f1f1f, fC:0x111111, bC:0xff0080, income:500000,      count:3, spawnEvery:0    },
+  { id:'ultra',    name:'💥 Ultra-Secret',    rarity:'ULTRA',       gC:0x3d0000, fC:0x450a0a, bC:0xff6600, income:2000000,     count:2, spawnEvery:120  },
+  { id:'divine',     name:'✨ DIVINE REALM',      rarity:'DIVINE',       gC:0x1a0040, fC:0x2e003e, bC:0xffd700, income:50000000,      count:1, spawnEvery:600  },
+  { id:'ultradivine', name:'🌠 ULTRA-DIVINE REALM', rarity:'ULTRA-DIVINE',  gC:0x0a0020, fC:0x150030, bC:0xffffff, income:999999999,     count:0, spawnEvery:0    },
+];
+
+const RARITY_COLOR = {
+  'Safe':'#22c55e','UNCOMMON':'#34d399','COMMON':'#9ca3af','EPIC':'#f87171',
+  'LEGENDARY':'#f59e0b','MYTHIC':'#c084fc','COSMIC':'#38bdf8',
+  'SECRET':'#ff0080','ULTRA':'#ff6600','DIVINE':'#FFD700','ULTRA-DIVINE':'#ffffff'
+};
+
+const MUTATIONS = [
+  { id:'golden',   name:'Golden',    emoji:'✨', incomeBonus:2.0,  color:'#FFD700', desc:'2x income' },
+  { id:'rainbow',  name:'Rainbow',   emoji:'🌈', incomeBonus:3.0,  color:'#ff69b4', desc:'3x income' },
+  { id:'cursed',   name:'Cursed',    emoji:'💀', incomeBonus:0.5,  color:'#666666', desc:'0.5x income (cursed!)' },
+  { id:'blazing',  name:'Blazing',   emoji:'🔥', incomeBonus:4.0,  color:'#ff4500', desc:'4x income' },
+  { id:'frozen',   name:'Frozen',    emoji:'❄️', incomeBonus:1.5,  color:'#00ccff', desc:'1.5x income' },
+  { id:'cosmic',   name:'Cosmic',    emoji:'🌌', incomeBonus:5.0,  color:'#38bdf8', desc:'5x income' },
+  { id:'divine',   name:'Divine',    emoji:'👑', incomeBonus:10.0, color:'#FFD700', desc:'10x income!' },
+  { id:'shiny',    name:'Shiny',     emoji:'💎', incomeBonus:2.5,  color:'#a5f3fc', desc:'2.5x income' },
+];
+
+const BRAINROTS = [
+  // UNCOMMON
+  {id:'brr_brr',    n:'Brr Brr Patapim',      e:'🐧', z:'uncommon', base:200},
+  {id:'frigo',      n:'Frigo Camelo',          e:'🐪', z:'uncommon', base:200},
+  {id:'tung_basic', n:'Tung Tung Sahur Jr',    e:'🥁', z:'uncommon', base:200},
+  // COMMON
+  {id:'bombardiro', n:'Bombardiro Crocodilo',  e:'🐊', z:'common',   base:500},
+  {id:'tralalero',  n:'Tralalero Tralala',     e:'🦈', z:'common',   base:500},
+  {id:'bombombini', n:'Bombombini Gusini',     e:'🪿', z:'common',   base:500},
+  {id:'lirili',     n:'Lirilì Larilà',         e:'🐘', z:'common',   base:500},
+  // EPIC
+  {id:'crocodilo_p',n:'Crocodilo Pizzaiolo',   e:'🍕', z:'epic',     base:2500},
+  {id:'il_cacto',   n:'Il Cacto Mafioso',      e:'🌵', z:'epic',     base:2500},
+  {id:'pesci',      n:'Pesci Fritti Atomici',  e:'🐟', z:'epic',     base:2500},
+  // LEGENDARY
+  {id:'glorbo',     n:'Glorbo Fruttodrago',    e:'🐉', z:'legend',   base:5000},
+  {id:'capuccino',  n:'Capuccino Assassino',   e:'☕', z:'legend',   base:5000},
+  {id:'la_vacca',   n:'La Vacca Saturno',      e:'🐄', z:'legend',   base:5000},
+  // MYTHIC
+  {id:'trippi',     n:'Trippi Troppi',         e:'🌈', z:'mythic',   base:25000},
+  {id:'burbaloni',  n:'Burbaloni Luigilini',   e:'🍄', z:'mythic',   base:25000},
+  // COSMIC
+  {id:'stella',     n:'Stella Cosmica',        e:'⭐', z:'cosmic',   base:100000},
+  {id:'nebula',     n:'Nebula Gattino',        e:'🌌', z:'cosmic',   base:100000},
+  // SECRET
+  {id:'ombra',      n:'Ombra Oscura',          e:'👤', z:'secret',   base:500000},
+  {id:'morte',      n:'Morte Ballante',        e:'💀', z:'secret',   base:500000},
+  // ULTRA (timed)
+  {id:'ultra_bomb',    n:'ULTRA BOMBARDIRO',              e:'💥', z:'ultra',    base:2000000, timed:true, explodeTime:60},
+  {id:'dragon_cannoli',n:'Dragon Cannoli',                  e:'🐉', z:'ultra',    base:3000000, timed:true, explodeTime:75, isDragon:true},
+  {id:'burb_l',     n:'BURBALONI LORILONI TUNG TUNG TUNG SAHUR', e:'🌋', z:'ultra', base:2000000, timed:true, explodeTime:90},
+  // DIVINE (timed, very rare)
+  {id:'divino',     n:'IL DIVINO SUPREMO',                    e:'✨', z:'divine',       base:50000000,  timed:true, explodeTime:120, isDivine:true},
+  {id:'corona',     n:'CORONA CELESTIALE',                    e:'👑', z:'divine',       base:50000000,  timed:true, explodeTime:120, isDivine:true},
+  // ULTRA-DIVINE (admin-only or 0.5% wheel)
+  {id:'artherini',  n:'Artherini Stawpini',                   e:'🏹', z:'ultradivine',  base:999999999, timed:false, isUltraDivine:true, adminOnly:true},
+];
+
+const SHOP_ITEMS = [
+  {id:'bp2', n:'Bigger Backpack', d:'Carry 5 at once',    cost:50000,    ico:'🎒',  a:'carry', v:5},
+  {id:'bp3', n:'Mega Backpack',   d:'Carry 10 at once',   cost:500000,   ico:'🎒🎒', a:'carry', v:10},
+  {id:'bp4', n:'Infinite Bag',    d:'Carry 25 at once',   cost:5000000,  ico:'♾️',   a:'carry', v:25},
+  {id:'mag', n:'Brainrot Magnet', d:'Auto-collect r=8',   cost:250000,   ico:'🧲',  a:'magnet', v:8},
+  {id:'mag2',n:'Super Magnet',    d:'Auto-collect r=20',  cost:2000000,  ico:'🧲🧲', a:'magnet', v:20},
+  {id:'timer',n:'Time Extender',  d:'+30s on all timers', cost:1000000,  ico:'⏱️',  a:'timer'},
+];
+
+// UPGRADE costs scale per rarity
+const UPGRADE_BASE_COST = {
+  'UNCOMMON':1000,'COMMON':3000,'EPIC':10000,'LEGENDARY':50000,
+  'MYTHIC':200000,'COSMIC':1000000,'SECRET':5000000,'ULTRA':20000000,'DIVINE':500000000,'ULTRA-DIVINE':99999999999
+};
+function upgradeCost(rarity, currentLevel) {
+  const base = UPGRADE_BASE_COST[rarity] || 1000;
+  return Math.floor(base * Math.pow(3, currentLevel));
+}
+
+function getSpeedUpgrade(level) {
+  const icons = ['⚡','⚡⚡','⚡⚡⚡','🚀','💨','🌪️','☄️','🔥','💥','👑'];
+  const names = ['Speed I','Speed II','Speed III','Rocket Legs','Flash Mode','Hyperdrive','Warp Speed','Light Speed','Sonic Mode','GODSPEED'];
+  return {
+    name: level < names.length ? names[level] : `Tier ${level+1}`,
+    desc: `Move at ${(1.5 + level*0.5).toFixed(1)}x speed`,
+    cost: Math.floor(5000 * Math.pow(5, level)),
+    mult: 1.5 + level*0.5,
+    icon: icons[Math.min(level, icons.length-1)]
+  };
+}
+
+// ═══════════════════════════════════════════════════════════
+//  GAME STATE
+// ═══════════════════════════════════════════════════════════
+let gameActive = false, isAdmin = false;
+let coins = 0, maxCarry = 3, speedLevel = 0, speedMult = 1.0;
+let carrying = [], shopBought = {}, magnetRadius = 0;
+let baseSlots = new Array(20).fill(null); // {br, upgradeLevel, mutation}
+let incomeTimer = 0, totalIncome = 0;
+let eventTimer = 5*60, activeEvent = null, eventEffectTimer = 0;
+let divineTimer = 600, ultraTimer = 120;
+let waves = [], waveTimer = 0, waveWarning = false, waveWarnTimer = 0, waveCycle = 0;
+let inShelter = false, timerBonus = 0;
+
+// Multiplayer
+let ws = null, myId = null, myName = 'Player', remotePlayers = {};
+let playerTags = {};
+
+// THREE
+let renderer, scene, camera;
+let playerBody = {x:0, y:1.6, z:0};
+let playerYaw = 0, playerPitch = 0;
+const PH = 1.6, BASE_SPEED = 5;
+let brainrotMeshes = [], explosionParticles = [], buildingObjects = [];
+let shelterObjects = [], zoneBounds = [];
+
+const ZONE_LEN = 120, ZONE_WID = 80, ZONE_GAP = 18;
+const TOTAL_ZONES = ZONES.length;
+
+// Shift lock
+let shiftLocked = false;
+
+// ═══════════════════════════════════════════════════════════
+//  THREE INIT
+// ═══════════════════════════════════════════════════════════
+function initThree() {
+  renderer = new THREE.WebGLRenderer({canvas:document.getElementById('c'), antialias:true});
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x87ceeb, 0.01);
+  scene.background = new THREE.Color(0x87ceeb);
+  camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 800);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  const sun = new THREE.DirectionalLight(0xfff4e0, 1.2);
+  sun.position.set(60,100,40); sun.castShadow = true;
+  sun.shadow.camera.far = 800; sun.shadow.camera.left = -400; sun.shadow.camera.right = 400;
+  sun.shadow.camera.top = 400; sun.shadow.camera.bottom = -400;
+  sun.shadow.mapSize.set(2048,2048);
+  scene.add(sun);
+  buildWorld();
+  window.addEventListener('resize', ()=>{
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  WORLD
+// ═══════════════════════════════════════════════════════════
+function buildWorld() {
+  let zOff = 0;
+  ZONES.forEach((zone, zi) => {
+    const cz = zOff + ZONE_LEN/2;
+    // Floor
+    const fl = new THREE.Mesh(
+      new THREE.PlaneGeometry(ZONE_WID, ZONE_LEN),
+      new THREE.MeshLambertMaterial({color: zone.fC})
+    );
+    fl.rotation.x = -Math.PI/2; fl.position.set(0,0,cz); fl.receiveShadow = true;
+    scene.add(fl);
+    // Side walls
+    for (let s of [-1,1]) {
+      const sw = new THREE.Mesh(new THREE.BoxGeometry(1,10,ZONE_LEN), new THREE.MeshLambertMaterial({color:zone.gC}));
+      sw.position.set(s*(ZONE_WID/2+0.5), 5, cz); sw.castShadow = true;
+      scene.add(sw);
+    }
+    // Zone gate at entrance
+    if (zi > 0) {
+      const rc = parseInt(RARITY_COLOR[zone.rarity].replace('#',''),16);
+      const gw = new THREE.Mesh(new THREE.BoxGeometry(ZONE_WID+4,4,1), new THREE.MeshLambertMaterial({color:rc, emissive:rc, emissiveIntensity:0.4}));
+      gw.position.set(0,2,zOff); scene.add(gw);
+      // Pillars
+      for (let s of [-1,1]) {
+        const pl = new THREE.Mesh(new THREE.BoxGeometry(2,8,2), new THREE.MeshLambertMaterial({color:rc, emissive:rc, emissiveIntensity:0.3}));
+        pl.position.set(s*(ZONE_WID/2-1), 4, zOff); scene.add(pl);
+        const lt = new THREE.PointLight(rc, 0.8, 20); lt.position.set(s*(ZONE_WID/2-1), 7, zOff); scene.add(lt);
+      }
+    }
+    zoneBounds.push({minZ:zOff, maxZ:zOff+ZONE_LEN, minX:-ZONE_WID/2, maxX:ZONE_WID/2, zi, zone});
+    addDecorations(zi, cz, zOff, zone);
+    if (zi > 0) addShelters(zi, zOff, zone);
+    if (zone.count > 0) spawnZoneBrainrots(zi, zOff, zone);
+    zOff += ZONE_LEN + ZONE_GAP;
+  });
+  buildPhysicalBase();
+  buildPhysicalShop();
+  playerBody.x = 0; playerBody.z = 50; playerBody.y = PH;
+  camera.position.set(0, PH, 50);
+}
+
+function addDecorations(zi, cz, zOff, zone) {
+  const n = 5 + zi*2;
+  for (let i=0;i<n;i++) {
+    const dx = (Math.random()-.5)*(ZONE_WID-12);
+    const dz = zOff+8+Math.random()*(ZONE_LEN-16);
+    const h = 2+Math.random()*7, w = 1.5+Math.random()*3;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,w), new THREE.MeshLambertMaterial({color:zone.gC}));
+    m.position.set(dx,h/2,dz); m.castShadow = true;
+    scene.add(m);
+    buildingObjects.push({minX:dx-w/2,maxX:dx+w/2,minZ:dz-w/2,maxZ:dz+w/2});
+  }
+}
+
+function addShelters(zi, zOff, zone) {
+  const positions = [{x:-ZONE_WID/2+14, z:zOff+ZONE_LEN*.25}, {x:ZONE_WID/2-14, z:zOff+ZONE_LEN*.55}, {x:0, z:zOff+ZONE_LEN*.75}];
+  positions.forEach(p => buildShelter(p.x, p.z));
+}
+
+function buildShelter(x, z) {
+  const W=18,H=7,D=16;
+  const wm = new THREE.MeshLambertMaterial({color:0x1e3a5f});
+  const rm = new THREE.MeshLambertMaterial({color:0x0f2a4a});
+  const gm = new THREE.MeshLambertMaterial({color:0x06b6d4,emissive:0x06b6d4,emissiveIntensity:0.9});
+  const parts = [
+    {g:[W,0.3,D],p:[x,0.15,z],m:new THREE.MeshLambertMaterial({color:0x1e293b})},
+    {g:[W,H,0.4],p:[x,H/2,z+D/2],m:wm},
+    {g:[0.4,H,D],p:[x-W/2,H/2,z],m:wm},
+    {g:[0.4,H,D],p:[x+W/2,H/2,z],m:wm},
+    {g:[4,H,0.4],p:[x-W/2+2,H/2,z-D/2],m:wm},
+    {g:[4,H,0.4],p:[x+W/2-2,H/2,z-D/2],m:wm},
+    {g:[W+0.5,0.4,D+0.5],p:[x,H,z],m:rm},
+    {g:[W-8,0.06,D+4],p:[x,0.05,z],m:gm},
+  ];
+  parts.forEach(p=>{const m=new THREE.Mesh(new THREE.BoxGeometry(...p.g),p.m);m.position.set(...p.p);scene.add(m);});
+  const lt = new THREE.PointLight(0x06b6d4,1.2,22); lt.position.set(x,3,z); scene.add(lt);
+  // Beacon
+  const bc = new THREE.Mesh(new THREE.SphereGeometry(0.7,8,8), new THREE.MeshLambertMaterial({color:0x00ffff,emissive:0x00ffff,emissiveIntensity:1}));
+  bc.position.set(x,H+7,z); scene.add(bc);
+  const bl = new THREE.PointLight(0x00ffff,2,60); bl.position.set(x,H+7,z); scene.add(bl);
+  shelterObjects.push({x,z,W,D});
+}
+
+function buildPhysicalBase() {
+  const BW=32,BH=8,BD=44,bx=0,bz=70;
+  const wm = new THREE.MeshLambertMaterial({color:0x1e3a5f});
+  const rm = new THREE.MeshLambertMaterial({color:0x0f2a4a});
+  const gm = new THREE.MeshLambertMaterial({color:0x22c55e,emissive:0x22c55e,emissiveIntensity:0.7});
+  [[BW,0.3,BD,bx,0.15,bz,new THREE.MeshLambertMaterial({color:0x1e293b})],
+   [BW,BH,0.4,bx,BH/2,bz+BD/2,wm],[0.4,BH,BD,bx-BW/2,BH/2,bz,wm],[0.4,BH,BD,bx+BW/2,BH/2,bz,wm],
+   [5,BH,0.4,bx-BW/2+2.5,BH/2,bz-BD/2,wm],[5,BH,0.4,bx+BW/2-2.5,BH/2,bz-BD/2,wm],
+   [BW+0.5,0.4,BD+0.5,bx,BH,bz,rm],
+   [BW-12,0.06,BD+6,bx,0.04,bz,gm]
+  ].forEach(([gx,gy,gz,px,py,pz,mat])=>{
+    const m=new THREE.Mesh(new THREE.BoxGeometry(gx,gy,gz),mat); m.position.set(px,py,pz); scene.add(m);
+  });
+  for (let i=0;i<3;i++){const l=new THREE.PointLight(0x22c55e,0.9,22);l.position.set(bx-8+i*8,5,bz);scene.add(l);}
+  const bc=new THREE.Mesh(new THREE.SphereGeometry(1,8,8),new THREE.MeshLambertMaterial({color:0x22c55e,emissive:0x22c55e,emissiveIntensity:1}));
+  bc.position.set(bx,BH+9,bz); scene.add(bc);
+  const bbl=new THREE.PointLight(0x22c55e,2.5,100); bbl.position.set(bx,BH+9,bz); scene.add(bbl);
+  // Pedestals
+  const slotPos=[];
+  for (let r=0;r<4;r++) for (let col=0;col<5;col++) {
+    const sx=bx-12+col*6, sz=bz-15+r*8;
+    slotPos.push({x:sx,z:sz});
+    const ped=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.5,2.2),new THREE.MeshLambertMaterial({color:0x334155}));
+    ped.position.set(sx,0.25,sz); scene.add(ped);
+    const gl=new THREE.Mesh(new THREE.BoxGeometry(2,0.06,2),new THREE.MeshLambertMaterial({color:0x22c55e,emissive:0x22c55e,emissiveIntensity:0.5}));
+    gl.position.set(sx,0.53,sz); gl.name='bsg_'+(r*5+col); scene.add(gl);
+  }
+  window._baseSP=slotPos; window._baseB={bx,bz,BW,BD};
+}
+
+function buildPhysicalShop() {
+  // Place shop NEXT to base on the right side
+  const SW=24,SH=8,SD=32,sx=-40,sz=70;
+  const wm=new THREE.MeshLambertMaterial({color:0x4c1d95});
+  const rm=new THREE.MeshLambertMaterial({color:0x2e1065});
+  const pm=new THREE.MeshLambertMaterial({color:0x8b5cf6,emissive:0x8b5cf6,emissiveIntensity:0.6});
+  [[SW,0.3,SD,sx,0.15,sz,new THREE.MeshLambertMaterial({color:0x1e0a3a})],
+   [SW,SH,0.4,sx,SH/2,sz+SD/2,wm],[0.4,SH,SD,sx-SW/2,SH/2,sz,wm],[0.4,SH,SD,sx+SW/2,SH/2,sz,wm],
+   [5,SH,0.4,sx-SW/2+2.5,SH/2,sz-SD/2,wm],[5,SH,0.4,sx+SW/2-2.5,SH/2,sz-SD/2,wm],
+   [SW+0.5,0.4,SD+0.5,sx,SH,sz,rm],
+   [SW-12,0.06,SD+4,sx,0.04,sz,pm]
+  ].forEach(([gx,gy,gz,px,py,pz,mat])=>{
+    const m=new THREE.Mesh(new THREE.BoxGeometry(gx,gy,gz),mat);m.position.set(px,py,pz);scene.add(m);
+  });
+  for (let i=0;i<2;i++){const l=new THREE.PointLight(0x8b5cf6,1,20);l.position.set(sx-5+i*10,5,sz);scene.add(l);}
+  const bc=new THREE.Mesh(new THREE.SphereGeometry(0.9,8,8),new THREE.MeshLambertMaterial({color:0x8b5cf6,emissive:0x8b5cf6,emissiveIntensity:1}));
+  bc.position.set(sx,SH+8,sz); scene.add(bc);
+  const sbl=new THREE.PointLight(0x8b5cf6,2,80); sbl.position.set(sx,SH+8,sz); scene.add(sbl);
+  window._shopB={sx,sz,SW,SD};
+}
+
+// ═══════════════════════════════════════════════════════════
+//  BRAINROT SPAWNING
+// ═══════════════════════════════════════════════════════════
+const eTexCache={};
+function drawArtherini(cx, sz) {
+  // White cosmic glow background
+  const grd = cx.createRadialGradient(sz/2,sz/2,10,sz/2,sz/2,sz/2-5);
+  grd.addColorStop(0,'rgba(200,200,255,0.35)');
+  grd.addColorStop(1,'rgba(255,255,255,0)');
+  cx.fillStyle=grd; cx.beginPath(); cx.arc(sz/2,sz/2,sz/2-5,0,Math.PI*2); cx.fill();
+
+  const cx2=sz/2, cy2=sz/2;
+  // ── BODY ──────────────────────────────────────────────────
+  // Legs
+  cx.strokeStyle='#e0c08a'; cx.lineWidth=10; cx.lineCap='round';
+  cx.beginPath(); cx.moveTo(cx2-14,cy2+38); cx.lineTo(cx2-18,cy2+72); cx.stroke();
+  cx.beginPath(); cx.moveTo(cx2+14,cy2+38); cx.lineTo(cx2+18,cy2+72); cx.stroke();
+  // Boots
+  cx.fillStyle='#4a3010';
+  cx.fillRect(cx2-26,cy2+68,18,10); cx.fillRect(cx2+8,cy2+68,18,10);
+  // Torso
+  cx.fillStyle='#c0392b';
+  cx.beginPath(); cx.ellipse(cx2,cy2+20,18,22,0,0,Math.PI*2); cx.fill();
+  // Arms
+  cx.strokeStyle='#e0c08a'; cx.lineWidth=9;
+  // Left arm — holding bow
+  cx.beginPath(); cx.moveTo(cx2-18,cy2+8); cx.lineTo(cx2-46,cy2-8); cx.stroke();
+  // Right arm — drawing bowstring
+  cx.beginPath(); cx.moveTo(cx2+18,cy2+8); cx.lineTo(cx2+38,cy2+2); cx.stroke();
+  // ── HEAD ──────────────────────────────────────────────────
+  cx.fillStyle='#f0d0a0';
+  cx.beginPath(); cx.arc(cx2,cy2-22,22,0,Math.PI*2); cx.fill();
+  // BOWL CUT hair — flat top, covers sides
+  cx.fillStyle='#3b1f00';
+  cx.beginPath(); cx.arc(cx2,cy2-26,22,Math.PI,0); cx.closePath(); cx.fill();
+  cx.fillRect(cx2-22,cy2-26,44,10); // flat fringe
+  // side sideburns
+  cx.fillRect(cx2-22,cy2-26,8,16);
+  cx.fillRect(cx2+14,cy2-26,8,16);
+  // Eyes
+  cx.fillStyle='#1a0a00';
+  cx.beginPath(); cx.arc(cx2-8,cy2-20,3.5,0,Math.PI*2); cx.fill();
+  cx.beginPath(); cx.arc(cx2+8,cy2-20,3.5,0,Math.PI*2); cx.fill();
+  // Mouth smirk
+  cx.strokeStyle='#8b4513'; cx.lineWidth=2.5; cx.beginPath();
+  cx.moveTo(cx2-5,cy2-10); cx.quadraticCurveTo(cx2+3,cy2-6,cx2+8,cy2-9); cx.stroke();
+  // ── BOW ───────────────────────────────────────────────────
+  cx.strokeStyle='#8B4513'; cx.lineWidth=6; cx.lineCap='round';
+  cx.beginPath(); cx.arc(cx2-46,cy2-8,28,-1.3,1.3,false); cx.stroke();
+  // Bowstring
+  cx.strokeStyle='#f0f0d0'; cx.lineWidth=2;
+  cx.beginPath(); cx.moveTo(cx2-46-28*Math.sin(1.3),cy2-8+28*Math.cos(1.3)-28*0.0);
+  cx.lineTo(cx2-46-28*Math.sin(1.3)+28,cy2-8); // approximate
+  cx.stroke();
+  // Actual string
+  cx.beginPath();
+  cx.moveTo(cx2-46+20,cy2-8-22); cx.lineTo(cx2+38,cy2+2); cx.lineTo(cx2-46+20,cy2-8+22);
+  cx.stroke();
+  // Arrow
+  cx.strokeStyle='#DAA520'; cx.lineWidth=3;
+  cx.beginPath(); cx.moveTo(cx2-20,cy2+2); cx.lineTo(cx2+36,cy2+2); cx.stroke();
+  cx.fillStyle='#DAA520';
+  cx.beginPath(); cx.moveTo(cx2+42,cy2+2); cx.lineTo(cx2+30,cy2-4); cx.lineTo(cx2+30,cy2+8); cx.closePath(); cx.fill();
+  // Arrow feathers
+  cx.fillStyle='#e74c3c';
+  cx.beginPath(); cx.moveTo(cx2-18,cy2+2); cx.lineTo(cx2-24,cy2-6); cx.lineTo(cx2-14,cy2+2); cx.closePath(); cx.fill();
+  cx.beginPath(); cx.moveTo(cx2-18,cy2+2); cx.lineTo(cx2-24,cy2+10); cx.lineTo(cx2-14,cy2+2); cx.closePath(); cx.fill();
+  // ── ULTRA-DIVINE SPARKLES ─────────────────────────────────
+  cx.fillStyle='#ffffff';
+  [[cx2+55,cy2-50],[cx2-55,cy2-40],[cx2+60,cy2+20],[cx2-10,cy2-85],[cx2+25,cy2-80]].forEach(([sx,sy])=>{
+    cx.beginPath(); cx.arc(sx,sy,4,0,Math.PI*2); cx.fill();
+    cx.strokeStyle='rgba(255,255,255,0.6)'; cx.lineWidth=1.5;
+    cx.beginPath(); cx.moveTo(sx-8,sy); cx.lineTo(sx+8,sy); cx.moveTo(sx,sy-8); cx.lineTo(sx,sy+8); cx.stroke();
+  });
+}
+
+function makeEmojiTex(emoji, rarityCol, mutation) {
+  const key=emoji+rarityCol+(mutation?.id||'');
+  if (eTexCache[key]) return eTexCache[key];
+  const sz=256; const cv=document.createElement('canvas'); cv.width=sz; cv.height=sz;
+  const cx=cv.getContext('2d');
+
+  const isUD = rarityCol==='#ffffff' && emoji==='🏹';
+
+  // Outer ring — rainbow shimmer for ultra-divine
+  if(isUD) {
+    const grd=cx.createLinearGradient(0,0,sz,sz);
+    ['#ff0080','#ff6600','#FFD700','#00ff88','#00ccff','#8b5cf6','#ff0080'].forEach((c,i,a)=>grd.addColorStop(i/(a.length-1),c));
+    cx.beginPath(); cx.arc(sz/2,sz/2,sz/2-3,0,Math.PI*2);
+    cx.fillStyle=grd+'22'; cx.fill();
+    cx.strokeStyle='#ffffff'; cx.lineWidth=12;
+    const grd2=cx.createLinearGradient(0,0,sz,sz);
+    ['#ff0080','#FFD700','#00ccff','#ff0080'].forEach((c,i,a)=>grd2.addColorStop(i/(a.length-1),c));
+    cx.strokeStyle=grd2; cx.stroke();
+  } else {
+    cx.beginPath(); cx.arc(sz/2,sz/2,sz/2-3,0,Math.PI*2);
+    cx.fillStyle=(mutation?.color||rarityCol)+'33'; cx.fill();
+    cx.strokeStyle=mutation?.color||rarityCol; cx.lineWidth=10; cx.stroke();
+  }
+
+  // Inner circle
+  cx.beginPath(); cx.arc(sz/2,sz/2,sz/2-20,0,Math.PI*2);
+  cx.fillStyle=isUD?'rgba(5,0,20,0.82)':'rgba(0,0,0,0.65)'; cx.fill();
+
+  if(mutation) { cx.shadowBlur=20; cx.shadowColor=mutation.color; }
+
+  if(isUD) {
+    drawArtherini(cx, sz);
+  } else {
+    cx.font=`${sz*0.5}px serif`; cx.textAlign='center'; cx.textBaseline='middle';
+    cx.fillText(emoji, sz/2, sz/2+4);
+    if(mutation) { cx.font=`${sz*0.18}px serif`; cx.fillText(mutation.emoji,sz*0.8,sz*0.2); }
+  }
+
+  const t=new THREE.CanvasTexture(cv); eTexCache[key]=t; return t;
+}
+
+function makeLabelTex(text, col) {
+  const cv=document.createElement('canvas'); cv.width=280; cv.height=52;
+  const cx=cv.getContext('2d');
+  cx.fillStyle='rgba(0,0,0,0.8)'; cx.fillRect(2,2,276,48);
+  cx.strokeStyle=col; cx.lineWidth=3; cx.strokeRect(2,2,276,48);
+  cx.fillStyle=col; cx.font='bold 20px Fredoka One,sans-serif';
+  cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(text,140,26);
+  return new THREE.CanvasTexture(cv);
+}
+
+function makeTimerTex(secs, col) {
+  const cv=document.createElement('canvas'); cv.width=210; cv.height=66;
+  const cx=cv.getContext('2d');
+  const urgent=secs<=15;
+  cx.fillStyle=urgent?'rgba(180,0,0,0.92)':'rgba(0,0,0,0.85)';
+  cx.fillRect(2,2,206,62);
+  cx.strokeStyle=urgent?'#ff4444':col; cx.lineWidth=3; cx.strokeRect(2,2,206,62);
+  const m=Math.floor(secs/60), s=Math.floor(secs%60);
+  const txt=m>0?m+':'+String(s).padStart(2,'0'):s+'s';
+  cx.fillStyle=urgent?'#ffaaaa':'#ffffff';
+  cx.font=`bold ${urgent?30:26}px monospace`; cx.textAlign='center'; cx.textBaseline='middle';
+  cx.fillText('⏱ '+txt,105,33);
+  return new THREE.CanvasTexture(cv);
+}
+
+let brIdCtr=0;
+function spawnBrainrot3d(br, x, z, zi, mutation) {
+  const id=++brIdCtr;
+  const zd=ZONES[zi];
+  const rc=RARITY_COLOR[zd.rarity]||'#ffffff';
+  const tex=makeEmojiTex(br.e, rc, mutation);
+  const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true}));
+  const sc=(br.isDivine?4:br.timed?3.2:2.2); spr.scale.set(sc,sc,1);
+  spr.position.set(x,1.7,z); scene.add(spr);
+  // Label
+  const lbl=new THREE.Sprite(new THREE.SpriteMaterial({map:makeLabelTex((mutation?mutation.emoji+' ':'')+zd.rarity,mutation?.color||rc),transparent:true}));
+  lbl.scale.set(3.5,0.7,1); lbl.position.set(x,1.7+sc/2+0.5,z); scene.add(lbl);
+  // Ring
+  const rc2=parseInt(rc.replace('#',''),16);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(1,1.35,32), new THREE.MeshBasicMaterial({color:rc2,side:THREE.DoubleSide,transparent:true,opacity:0.6}));
+  ring.rotation.x=-Math.PI/2; ring.position.set(x,0.05,z); scene.add(ring);
+  // Beam for timed
+  let beam=null;
+  if (br.timed||br.isDivine) {
+    const bc=br.isDivine?0xFFD700:0xff6600;
+    beam=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,50,8), new THREE.MeshBasicMaterial({color:bc,transparent:true,opacity:0.4}));
+    beam.position.set(x,25,z); scene.add(beam);
+  }
+  const expTime=(br.explodeTime||90)+(timerBonus||0);
+  const bObj={id,br,mesh:spr,label:lbl,ring,beam,x,z,zi,collected:false,bobOffset:Math.random()*Math.PI*2,sc,timer:expTime,_lastT:expTime,timerSpr:null,mutation:mutation||null};
+  brainrotMeshes.push(bObj);
+  return bObj;
+}
+
+function spawnZoneBrainrots(zi, zOff, zone) {
+  const pool=BRAINROTS.filter(b=>b.z===zone.id&&!b.timed&&!b.isDivine);
+  if (!pool.length) return;
+  for (let i=0;i<zone.count;i++) {
+    const br=pool[Math.floor(Math.random()*pool.length)];
+    const bx=(Math.random()-.5)*(ZONE_WID-16);
+    const bz=zOff+8+Math.random()*(ZONE_LEN-16);
+    // Random mutation chance (5% for rare, 10% for uncommon/common)
+    let mut=null;
+    if (Math.random()<0.07) mut=MUTATIONS[Math.floor(Math.random()*MUTATIONS.length)];
+    spawnBrainrot3d(br,bx,bz,zi,mut);
+  }
+}
+
+function spawnDivine() {
+  const zi=ZONES.findIndex(z=>z.id==='divine');
+  if (zi<0) return;
+  const zb=zoneBounds[zi];
+  const pool=BRAINROTS.filter(b=>b.isDivine);
+  const br=pool[Math.floor(Math.random()*pool.length)];
+  const bx=(Math.random()-.5)*50;
+  const bz2=zb.minZ+20+Math.random()*(ZONE_LEN-40);
+  spawnBrainrot3d(br,bx,bz2,zi,null);
+  showEventBanner('✨ DIVINE BRAINROT APPEARED!\n'+br.n+'\n Get there in '+br.explodeTime+'s!', '#FFD700');
+}
+
+function spawnUltra() {
+  const zi=ZONES.findIndex(z=>z.id==='ultra');
+  if (zi<0) return;
+  const zb=zoneBounds[zi];
+  const pool=BRAINROTS.filter(b=>b.z==='ultra'&&b.timed&&!b.isDivine);
+  const br=pool[Math.floor(Math.random()*pool.length)];
+  const bx=(Math.random()-.5)*50;
+  const bz2=zb.minZ+15+Math.random()*(ZONE_LEN-30);
+  spawnBrainrot3d(br,bx,bz2,zi,null);
+  notify('💥 '+br.n+' spawned in Ultra Zone!','#ff6600');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CONTROLS
+// ═══════════════════════════════════════════════════════════
+const keys={}, dpad={u:false,d:false,l:false,r:false};
+function setupControls() {
+  window.addEventListener('keydown',e=>{
+    keys[e.code]=true;
+    if(e.code==='KeyE') tryCollect();
+    if(e.code==='KeyQ') tryShelter();
+    if(e.code==='KeyB') openBase();
+    if(e.code==='KeyF') openShop();
+    if(e.code==='KeyT'){e.preventDefault();const ci=document.getElementById('chatinput');ci.style.display='block';ci.focus();}
+    if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&e.target.tagName!=='INPUT'){e.preventDefault();toggleShiftLock();}
+    if(e.code==='KeyP'&&isAdmin) toggleAdmin();
+  });
+  window.addEventListener('keyup',e=>{keys[e.code]=false;});
+  const ci=document.getElementById('chatinput');
+  ci.addEventListener('keydown',e=>{
+    if(e.code==='Enter'||e.code==='Escape'){
+      if(e.code==='Enter'&&ci.value.trim()) sendChat(ci.value.trim());
+      ci.value=''; ci.style.display='none'; ci.blur();
+    }
+    e.stopPropagation();
+  });
+  // Dpad
+  [{id:'dU',d:'u'},{id:'dD',d:'d'},{id:'dL',d:'l'},{id:'dR',d:'r'}].forEach(({id,d})=>{
+    const el=document.getElementById(id);
+    el.addEventListener('touchstart',e=>{e.preventDefault();dpad[d]=true;},{passive:false});
+    el.addEventListener('touchend',e=>{e.preventDefault();dpad[d]=false;},{passive:false});
+    el.addEventListener('mousedown',()=>dpad[d]=true); el.addEventListener('mouseup',()=>dpad[d]=false); el.addEventListener('mouseleave',()=>dpad[d]=false);
+  });
+  // Look pad
+  const lp=document.getElementById('lookzone'); let lpL=null;
+  lp.addEventListener('touchstart',e=>{e.preventDefault();const t=e.touches[0];lpL={x:t.clientX,y:t.clientY};},{passive:false});
+  lp.addEventListener('touchmove',e=>{e.preventDefault();if(!lpL)return;const t=e.touches[0];playerYaw-=(t.clientX-lpL.x)*0.005;playerPitch-=(t.clientY-lpL.y)*0.004;playerPitch=Math.max(-1.2,Math.min(1.2,playerPitch));lpL={x:t.clientX,y:t.clientY};},{passive:false});
+  lp.addEventListener('touchend',()=>lpL=null);
+  // Mouse
+  document.getElementById('c').addEventListener('click',()=>{if(gameActive)document.getElementById('c').requestPointerLock();});
+  document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&shiftLocked){shiftLocked=false;updateShiftBtn();}});
+  document.addEventListener('mousemove',e=>{if(document.pointerLockElement===document.getElementById('c')){playerYaw-=e.movementX*0.002;playerPitch-=e.movementY*0.002;playerPitch=Math.max(-1.2,Math.min(1.2,playerPitch));}});
+}
+
+function toggleShiftLock() {
+  shiftLocked=!shiftLocked;
+  updateShiftBtn();
+  if(shiftLocked) document.getElementById('c').requestPointerLock();
+  else document.exitPointerLock();
+}
+function updateShiftBtn() {
+  const b=document.getElementById('shiftlockbtn');
+  b.textContent=shiftLocked?'🔒 Shift Lock ON':'🔓 Shift Lock';
+  b.style.color=shiftLocked?'#FFD700':'rgba(255,255,255,0.45)';
+  b.style.borderColor=shiftLocked?'#FFD700':'rgba(255,255,255,0.25)';
+}
+
+// ═══════════════════════════════════════════════════════════
+//  GAME LOOP
+// ═══════════════════════════════════════════════════════════
+let lastTs=0;
+function gameLoop(ts) {
+  requestAnimationFrame(gameLoop);
+  if(!gameActive){renderer.render(scene,camera);return;}
+  const dt=Math.min((ts-lastTs)/1000,0.05); lastTs=ts;
+  update(dt); renderer.render(scene,camera);
+}
+
+function update(dt) {
+  if(!inShelter) movePlayer(dt);
+  updateWaves(dt);
+  updateBrainrots(dt);
+  updateTimers(dt);
+  checkPrompts();
+  updateHUD();
+  updateMinimap();
+  updateRemotePlayers();
+  if(ws&&ws.readyState===1) ws.send(JSON.stringify({type:'move',x:playerBody.x,z:playerBody.z,yaw:playerYaw}));
+}
+
+let flyMode=false, adminSpeedMult=1;
+function movePlayer(dt) {
+  const spd=BASE_SPEED*speedMult*adminSpeedMult*dt*(activeEvent?.type==='speedFrenzy'?2:1);
+  let dx=0,dz=0,dy=0;
+  if(keys['KeyW']||keys['ArrowUp']||dpad.u){dx-=Math.sin(playerYaw)*spd;dz-=Math.cos(playerYaw)*spd;}
+  if(keys['KeyS']||keys['ArrowDown']||dpad.d){dx+=Math.sin(playerYaw)*spd;dz+=Math.cos(playerYaw)*spd;}
+  if(keys['KeyA']||dpad.l){dx-=Math.cos(playerYaw)*spd;dz+=Math.sin(playerYaw)*spd;}
+  if(keys['KeyD']||dpad.r){dx+=Math.cos(playerYaw)*spd;dz-=Math.sin(playerYaw)*spd;}
+  if(keys['ArrowLeft']) playerYaw+=2*dt;
+  if(keys['ArrowRight']) playerYaw-=2*dt;
+  if(flyMode){
+    if(keys['Space']) dy=spd*2;
+    if(keys['KeyC']||keys['ControlLeft']) dy=-spd*2;
+    playerBody.y=Math.max(PH,playerBody.y+dy);
+  } else {
+    playerBody.y=PH;
+  }
+  let nx=playerBody.x+dx, nz=playerBody.z+dz;
+  if(!flyMode){
+    nx=Math.max(-ZONE_WID/2+1,Math.min(ZONE_WID/2-1,nx));
+    const maxZ=TOTAL_ZONES*(ZONE_LEN+ZONE_GAP);
+    nz=Math.max(0,Math.min(maxZ,nz));
+    let blocked=false;
+    for(const b of buildingObjects){if(nx>b.minX-0.7&&nx<b.maxX+0.7&&nz>b.minZ-0.7&&nz<b.maxZ+0.7){blocked=true;break;}}
+    if(!blocked){playerBody.x=nx;playerBody.z=nz;}
+  } else {
+    playerBody.x=nx; playerBody.z=nz;
+  }
+  camera.position.set(playerBody.x,playerBody.y,playerBody.z);
+  camera.rotation.order='YXZ'; camera.rotation.y=playerYaw; camera.rotation.x=playerPitch;
+}
+
+function updateWaves(dt) {
+  if(inShelter){updateWaveMeshes(dt);return;}
+  const inBase=isInsideBase()||playerBody.z<ZONE_LEN+ZONE_GAP;
+  if(inBase){waveTimer=0;updateWaveMeshes(dt);return;}
+  waveTimer+=dt;
+  const interval=Math.max(18,35-waveCycle*1.5);
+  if(!waveWarning&&waves.length===0&&waveTimer>=interval-4){waveWarning=true;waveWarnTimer=0;notify('⚠️ WAVES INCOMING! Find shelter or get to base!','#f59e0b');}
+  if(waveWarning){waveWarnTimer+=dt;if(waveWarnTimer>=4){waveWarning=false;waveTimer=0;waveCycle++;const n=2+Math.floor(Math.random()*3)+(activeEvent?.type==='megaWave'?3:0);for(let i=0;i<n;i++){const spd=12+Math.random()*20,wd=5+Math.random()*7;spawnWave(spd,wd,i);}}}
+  updateWaveMeshes(dt);
+  for(const w of waves){const front=w.x+w.width/2;const back=w.x-w.width/2;if(playerBody.x>back-1&&playerBody.x<front+1&&!inBase&&!inShelter){triggerDeath();return;}}
+  waves=waves.filter(w=>{if(w.x-w.width/2>ZONE_WID+10){scene.remove(w.mesh);return false;}return true;});
+  if(waves.length===0&&waveTimer>5){if(inShelter)exitShelter();}
+}
+
+function updateWaveMeshes(dt){waves.forEach(w=>{w.x+=w.speed*dt;w.mesh.position.x=w.x;});}
+
+function spawnWave(speed,width,idx){
+  const geo=new THREE.BoxGeometry(width,10,TOTAL_ZONES*(ZONE_LEN+ZONE_GAP)*2);
+  const colors=[0x1d6fe8,0x0ea5e9,0x06b6d4,0x2563eb];
+  const mat=new THREE.MeshLambertMaterial({color:colors[idx%4],transparent:true,opacity:0.72,emissive:0x003399,emissiveIntensity:0.3});
+  const mesh=new THREE.Mesh(geo,mat);
+  const sx=-ZONE_WID/2-20-idx*35;
+  mesh.position.set(sx,4,TOTAL_ZONES*(ZONE_LEN+ZONE_GAP)/2);
+  scene.add(mesh);
+  waves.push({mesh,x:sx,speed,width});
+}
+
+function updateTimers(dt) {
+  // Income
+  incomeTimer+=dt;
+  if(incomeTimer>=1){
+    incomeTimer=0;
+    const mult=activeEvent?.type==='coinSurge'?2:1;
+    totalIncome=baseSlots.reduce((s,sl)=>{
+      if(!sl) return s;
+      const lvl=sl.upgradeLevel||0;
+      const mut=sl.mutation?sl.mutation.incomeBonus:1;
+      return s+Math.floor(sl.base*(1+lvl)*mut*mult);
+    },0);
+    coins+=totalIncome;
+  }
+  // World events
+  eventTimer-=dt;
+  if(eventTimer<=0){eventTimer=5*60;triggerRandomEvent();}
+  if(activeEvent){eventEffectTimer-=dt;if(eventEffectTimer<=0)activeEvent=null;}
+  // Ultra timer
+  ultraTimer-=dt;
+  if(ultraTimer<=0){ultraTimer=120;spawnUltra();}
+  // Divine timer
+  divineTimer-=dt;
+  if(divineTimer<=0){divineTimer=600;spawnDivine();}
+  // Mutation event timer (random mutation to world brainrots)
+  if(!window._mutTimer) window._mutTimer=300;
+  window._mutTimer-=dt;
+  if(window._mutTimer<=0){window._mutTimer=300;triggerMutationEvent();}
+}
+
+function updateBrainrots(dt) {
+  explosionParticles=explosionParticles.filter(fn=>{fn(dt);return true;});
+  brainrotMeshes.forEach(b=>{
+    if(b.collected) return;
+    b.bobOffset+=dt*2;
+    const by=1.7+Math.sin(b.bobOffset)*0.28;
+    b.mesh.position.y=by;
+    if(b.label) b.label.position.y=by+b.sc/2+0.55;
+    b.ring.rotation.z+=dt*0.9;
+    // Timer countdown
+    if(b.br.timed||b.br.isDivine){
+      b.timer-=dt;
+      if(!b.timerSpr){
+        const zd=ZONES[b.zi]; const rc=RARITY_COLOR[zd.rarity]||'#fff';
+        b.timerSpr=new THREE.Sprite(new THREE.SpriteMaterial({map:makeTimerTex(b.timer,rc),transparent:true}));
+        b.timerSpr.scale.set(3.4,1.05,1); scene.add(b.timerSpr);
+      }
+      if(b.timer-b._lastT<-1){b._lastT=b.timer;const zd=ZONES[b.zi];const rc=RARITY_COLOR[zd.rarity]||'#fff';if(b.timerSpr.material.map)b.timerSpr.material.map.dispose();b.timerSpr.material.map=makeTimerTex(Math.max(0,b.timer),rc);b.timerSpr.material.needsUpdate=true;}
+      b.timerSpr.position.set(b.x,by+b.sc/2+1.5,b.z);
+      if(b.timer<=0){explodeBrainrot(b);return;}
+    }
+    // Magnet
+    if(magnetRadius>0){
+      const d=Math.hypot(b.x-playerBody.x,b.z-playerBody.z);
+      if(d<magnetRadius){
+        const dn=d||1;
+        b.x+=(playerBody.x-b.x)/dn*7*dt; b.z+=(playerBody.z-b.z)/dn*7*dt;
+        b.mesh.position.x=b.x; b.mesh.position.z=b.z;
+        b.ring.position.x=b.x; b.ring.position.z=b.z;
+        if(b.label){b.label.position.x=b.x;b.label.position.z=b.z;}
+        if(b.timerSpr){b.timerSpr.position.x=b.x;b.timerSpr.position.z=b.z;}
+        if(d<2) collectBrainrot(b);
+      }
+    }
+  });
+  brainrotMeshes=brainrotMeshes.filter(b=>!b.collected);
+}
+
+function explodeBrainrot(b) {
+  [b.mesh,b.ring,b.label,b.beam,b.timerSpr].forEach(o=>{if(o)scene.remove(o);});
+  b.collected=true;
+  for(let i=0;i<20;i++){
+    const geo=new THREE.SphereGeometry(0.12+Math.random()*0.22,6,6);
+    const col=b.br.isDivine?0xFFD700:(b.br.timed?0xff6600:0xff4444);
+    const p=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:col,transparent:true}));
+    p.position.set(b.x,1.5,b.z); scene.add(p);
+    const v={x:(Math.random()-.5)*10,y:3+Math.random()*6,z:(Math.random()-.5)*10};
+    let life=0,max=1+Math.random()*0.9;
+    explosionParticles.push(dt2=>{life+=dt2;p.position.x+=v.x*dt2;p.position.y+=(v.y-9.8*life)*dt2;p.position.z+=v.z*dt2;p.material.opacity=1-life/max;if(life>=max)scene.remove(p);});
+  }
+  if(Math.hypot(b.x-playerBody.x,b.z-playerBody.z)<50) notify('💥 '+b.br.e+' '+b.br.n+' EXPLODED!','#ef4444');
+  setTimeout(()=>{if(!gameActive)return;const zb=zoneBounds[b.zi];if(!zb)return;spawnBrainrot3d(b.br,(Math.random()-.5)*(ZONE_WID-16),zb.minZ+8+Math.random()*(ZONE_LEN-16),b.zi,null);},b.br.isDivine?120000:20000);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  PLAYER ACTIONS
+// ═══════════════════════════════════════════════════════════
+function isInsideBase() {
+  const b=window._baseB; if(!b) return false;
+  return playerBody.x>b.bx-b.BW/2-2&&playerBody.x<b.bx+b.BW/2+2&&playerBody.z>b.bz-b.BD/2-6&&playerBody.z<b.bz+b.BD/2+2;
+}
+function isInsideShop() {
+  const b=window._shopB; if(!b) return false;
+  return playerBody.x>b.sx-b.SW/2-2&&playerBody.x<b.sx+b.SW/2+2&&playerBody.z>b.sz-b.SD/2-6&&playerBody.z<b.sz+b.SD/2+2;
+}
+function getCurrentZone() {
+  return zoneBounds.find(zb=>playerBody.z>=zb.minZ&&playerBody.z<=zb.maxZ)||null;
+}
+
+function tryCollect() {
+  if(!gameActive||inShelter) return;
+  if(isInsideBase()&&carrying.length>0){depositAll();return;}
+  if(isInsideBase()){openBase();return;}
+  if(isInsideShop()){openShop();return;}
+  // B key / base button always opens base
+  
+  let near=null,nearD=Infinity;
+  brainrotMeshes.forEach(b=>{if(b.collected)return;const d=Math.hypot(b.x-playerBody.x,b.z-playerBody.z);if(d<nearD){nearD=d;near=b;}});
+  if(near&&nearD<3.8) collectBrainrot(near);
+}
+
+function collectBrainrot(b) {
+  if(carrying.length>=maxCarry){notify('🎒 Bag full! Buy bigger bag in SHOP!','#ef4444');return;}
+  b.collected=true;
+  [b.mesh,b.ring,b.label,b.beam,b.timerSpr].forEach(o=>{if(o)scene.remove(o);});
+  const carried={...b.br, mutation:b.mutation, upgradeLevel:0};
+  carrying.push(carried);
+  const zd=ZONES[b.zi]; const rc=RARITY_COLOR[zd.rarity]||'#FFD700';
+  notify('✅ '+b.br.e+' '+b.br.n+(b.mutation?' ['+b.mutation.name+']':'')+' ['+zd.rarity+']',rc);
+  renderInv();
+  setTimeout(()=>{if(!gameActive)return;const zb=zoneBounds[b.zi];if(!zb)return;let mut=null;if(Math.random()<0.07)mut=MUTATIONS[Math.floor(Math.random()*MUTATIONS.length)];spawnBrainrot3d(b.br,(Math.random()-.5)*(ZONE_WID-16),zb.minZ+8+Math.random()*(ZONE_LEN-16),b.zi,mut);},20000);
+}
+
+function depositAll() {
+  if(!isInsideBase()){notify('🏠 Go inside the BASE building to deposit!','#f59e0b');return;}
+  let placed=0;
+  carrying.forEach(br=>{
+    const empty=baseSlots.findIndex(s=>s===null);
+    if(empty<0) return;
+    baseSlots[empty]=br; placed++;
+    // Sprite on pedestal
+    const pos=window._baseSP?.[empty];
+    if(pos){
+      const zi=ZONES.findIndex(z=>z.id===br.z); const zd=ZONES[zi]||ZONES[0];
+      const rc=RARITY_COLOR[zd.rarity]||'#fff';
+      const tex=makeEmojiTex(br.e,rc,br.mutation);
+      const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true}));
+      spr.scale.set(1.9,1.9,1); spr.position.set(pos.x,1.6,pos.z); spr.name='pedSpr_'+empty; scene.add(spr);
+      const gl=scene.getObjectByName('bsg_'+empty); if(gl) gl.material.color.set(0xFFD700);
+    }
+    if(ws&&ws.readyState===1) ws.send(JSON.stringify({type:'placeSlot',slot:empty,brainrot:br}));
+  });
+  carrying=carrying.slice(placed);
+  totalIncome=calcIncome();
+  if(placed) notify('🏠 Deposited '+placed+'! Income: '+totalIncome.toLocaleString()+'/sec','#4ade80');
+  renderInv();
+}
+
+function calcIncome(){
+  return baseSlots.reduce((s,sl)=>{
+    if(!sl) return s;
+    const lv=sl.upgradeLevel||0; const mut=sl.mutation?sl.mutation.incomeBonus:1;
+    return s+Math.floor(sl.base*(1+lv)*mut);
+  },0);
+}
+
+function upgradeSlot(i) {
+  const sl=baseSlots[i]; if(!sl) return;
+  const zi=ZONES.findIndex(z=>z.id===sl.z); const zd=ZONES[zi]||ZONES[0];
+  const lv=sl.upgradeLevel||0;
+  const cost=upgradeCost(zd.rarity,lv);
+  if(coins<cost){notify('💰 Need '+cost.toLocaleString()+' to upgrade!','#ef4444');return;}
+  coins-=cost; sl.upgradeLevel=(sl.upgradeLevel||0)+1;
+  totalIncome=calcIncome();
+  notify('⬆️ '+sl.e+' upgraded to Lv'+(sl.upgradeLevel)+'! Income: '+totalIncome.toLocaleString()+'/sec','#FFD700');
+  if(ws&&ws.readyState===1) ws.send(JSON.stringify({type:'upgradeSlot',slot:i}));
+  renderBasePanel();
+}
+
+function tryShelter() {
+  if(!gameActive) return;
+  if(inShelter){exitShelter();return;}
+  const sh=shelterObjects.find(s=>Math.hypot(s.x-playerBody.x,s.z-playerBody.z)<8);
+  if(sh){playerBody.x=sh.x;playerBody.z=sh.z;camera.position.set(playerBody.x,playerBody.y,playerBody.z);inShelter=true;document.getElementById('shelterindicator').style.display='block';document.getElementById('shelterindicator').innerHTML='🛡️ SHELTERED<br><small>Waves cannot reach you</small>';notify('🛡️ Safe in shelter!','#06b6d4');}
+  else notify('No shelter nearby! Look for cyan beacons!','#f59e0b');
+}
+function exitShelter(){inShelter=false;document.getElementById('shelterindicator').style.display='none';}
+
+function triggerDeath() {
+  const lost=carrying.length;
+  carrying=[];renderInv();
+  respawn();
+  notify('💀 Swept away! Lost '+lost+' brainrots!','#ef4444');
+  if(ws&&ws.readyState===1) ws.send(JSON.stringify({type:'chat',text:'got swept away! 😭'}));
+}
+
+function respawn() {
+  playerBody.x=0; playerBody.z=50; playerBody.y=PH;
+  camera.position.set(0,PH,50);
+  waves.forEach(w=>scene.remove(w.mesh)); waves=[];
+  waveTimer=0; waveWarning=false; inShelter=false;
+  document.getElementById('shelterindicator').style.display='none';
+  document.getElementById('goscreen').classList.remove('on');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  RANDOM EVENTS
+// ═══════════════════════════════════════════════════════════
+const WORLD_EVENTS = [
+  {type:'mutationStorm', name:'🌪️ MUTATION STORM',  desc:'Random mutations hit brainrots!', dur:60},
+  {type:'coinSurge',     name:'💰 COIN SURGE',       desc:'All income 2x for 60 seconds!',   dur:60},
+  {type:'speedFrenzy',   name:'⚡ SPEED FRENZY',     desc:'Everyone moves 2x faster!',        dur:30},
+  {type:'megaWave',      name:'🌊 MEGA WAVE',        desc:'Massive tsunami spawning!',         dur:20},
+  {type:'rarityBoost',   name:'✨ RARITY BOOST',     desc:'Bonus brainrots spawning!',         dur:45},
+];
+function triggerRandomEvent() {
+  const ev=WORLD_EVENTS[Math.floor(Math.random()*WORLD_EVENTS.length)];
+  activeEvent=ev; eventEffectTimer=ev.dur;
+  showEventBanner(ev.name+'\n'+ev.desc,'#FFD700');
+  if(ev.type==='mutationStorm') triggerMutationEvent();
+  if(ev.type==='rarityBoost'){const zb=zoneBounds[Math.floor(Math.random()*zoneBounds.length)];if(zb){const pool=BRAINROTS.filter(b=>b.z===zb.zone.id&&!b.timed&&!b.isDivine);if(pool.length){const br=pool[Math.floor(Math.random()*pool.length)];const mut=MUTATIONS[Math.floor(Math.random()*MUTATIONS.length)];spawnBrainrot3d(br,(Math.random()-.5)*(ZONE_WID-16),zb.minZ+8+Math.random()*(ZONE_LEN-16),zb.zi,mut);}}}
+  if(ws&&ws.readyState===1) ws.send(JSON.stringify({type:'chat',text:'🎲 EVENT: '+ev.name}));
+}
+
+function triggerMutationEvent() {
+  // Give random mutation to some brainrots in the world
+  const alive=brainrotMeshes.filter(b=>!b.collected&&!b.br.timed&&!b.br.isDivine);
+  const n=Math.min(alive.length, 3+Math.floor(Math.random()*4));
+  for(let i=0;i<n;i++){
+    const b=alive[Math.floor(Math.random()*alive.length)];
+    if(!b||b.collected) continue;
+    const mut=MUTATIONS[Math.floor(Math.random()*MUTATIONS.length)];
+    b.mutation=mut;
+    // Update sprite texture
+    const zd=ZONES[b.zi]; const rc=RARITY_COLOR[zd.rarity]||'#fff';
+    const tex=makeEmojiTex(b.br.e,rc,mut);
+    b.mesh.material.map=tex; b.mesh.material.needsUpdate=true;
+    const ltex=makeLabelTex(mut.emoji+' '+zd.rarity+' ['+mut.name+']',mut.color);
+    b.label.material.map=ltex; b.label.material.needsUpdate=true;
+  }
+  if(n>0) notify('🌪️ '+n+' brainrots mutated!','#c084fc');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  HUD / UI
+// ═══════════════════════════════════════════════════════════
+function checkPrompts() {
+  const el=document.getElementById('prompt');
+  const nearBr=brainrotMeshes.find(b=>!b.collected&&Math.hypot(b.x-playerBody.x,b.z-playerBody.z)<3.8);
+  const nearSh=shelterObjects.find(s=>Math.hypot(s.x-playerBody.x,s.z-playerBody.z)<8);
+  if(isInsideBase()&&carrying.length>0){el.innerHTML='[E] 🏠 DEPOSIT to base!';el.style.display='block';}
+  else if(isInsideBase()){el.innerHTML='[E] 📦 Open Base Panel';el.style.display='block';}
+  else if(isInsideShop()){el.innerHTML='[E] 🛒 Open Shop';el.style.display='block';}
+  else if(nearBr){const zd=ZONES[nearBr.zi];const rc=RARITY_COLOR[zd.rarity]||'#FFD700';el.innerHTML='[E] '+nearBr.br.e+' <span style="color:'+rc+'">['+zd.rarity+']</span>'+(nearBr.mutation?' <span style="color:'+nearBr.mutation.color+'">'+nearBr.mutation.emoji+' '+nearBr.mutation.name+'</span>':'');el.style.display='block';}
+  else if(nearSh){el.innerHTML='[Q] 🛡️ Enter Shelter';el.style.display='block';}
+  else el.style.display='none';
+}
+
+function updateHUD() {
+  document.getElementById('vcoins').textContent=coins.toLocaleString();
+  document.getElementById('vcarry').textContent=carrying.length+'/'+maxCarry;
+  document.getElementById('vspeed').textContent=speedMult.toFixed(1)+'x';
+  const zb=getCurrentZone();
+  document.getElementById('vzone').textContent=zb?zb.zone.name.split(' ').slice(0,2).join(' '):'Base';
+  // wave bar
+  let pct=0;
+  if(waveWarning) pct=(waveWarnTimer/4)*50;
+  else if(waves.length>0) pct=50+Math.min(50,Math.max(...waves.map(w=>(w.x+ZONE_WID/2)/ZONE_WID*50)));
+  document.getElementById('wavebar').style.width=Math.min(100,Math.max(0,pct))+'%';
+  document.getElementById('wavebar').style.background=waves.length>0?'linear-gradient(90deg,#ef4444,#f97316)':waveWarning?'linear-gradient(90deg,#f59e0b,#ef4444)':'linear-gradient(90deg,#3b82f6,#06b6d4)';
+  // Event indicator
+  if(activeEvent) document.getElementById('warntext').textContent='🎲 '+activeEvent.name+' ('+Math.ceil(eventEffectTimer)+'s)';
+  else document.getElementById('warntext').textContent='🌊 WAVE ALERT';
+}
+
+function renderInv() {
+  const el=document.getElementById('invbar'); el.innerHTML='';
+  for(let i=0;i<maxCarry;i++){
+    const s=document.createElement('div'); s.className='islot'+(carrying[i]?' full':'');
+    s.innerHTML=carrying[i]?carrying[i].e+'<span style="font-size:8px;position:absolute;bottom:1px;right:2px;color:#FFD700">'+(carrying[i].mutation?carrying[i].mutation.emoji:'')+'</span>':'<span style="opacity:.2;font-size:13px">+</span>';
+    s.style.position='relative'; el.appendChild(s);
+  }
+}
+
+let notifT=null;
+function notify(msg,color){const el=document.getElementById('notif');el.innerHTML=msg;el.style.borderColor=color||'#FFD700';el.style.color=color||'#FFD700';el.style.opacity='1';clearTimeout(notifT);notifT=setTimeout(()=>el.style.opacity='0',3200);}
+function showEventBanner(msg,color){const el=document.getElementById('eventbanner');el.innerHTML=msg.replace(/\n/g,'<br>');el.style.borderColor=color||'#FFD700';el.style.opacity='1';setTimeout(()=>el.style.opacity='0',6000);}
+function showSecretBanner(msg){const el=document.getElementById('secretbanner');el.innerHTML=msg.replace(/\n/g,'<br>');el.style.opacity='1';setTimeout(()=>el.style.opacity='0',7000);}
+
+// ═══════════════════════════════════════════════════════════
+//  BASE PANEL
+// ═══════════════════════════════════════════════════════════
+function openBase() {
+  closeSlotMenu();
+  document.getElementById('shoppanel').classList.remove('open');
+  document.getElementById('basepanel').classList.add('open');
+  renderBasePanel();
+}
+function closeBase(){document.getElementById('basepanel').classList.remove('open');}
+// ── Slot menu helpers (must be globals for onclick attributes) ──────────────
+window.closeSlotMenu = function() {
+  const m = document.getElementById('slotMenu'); if (m) m.remove();
+};
+window.slotUpgradeClick = function(i) {
+  upgradeSlot(i);
+  window.closeSlotMenu();
+  renderBasePanel();
+};
+window.slotRemoveClick = function(i) {
+  baseSlots[i] = null;
+  const s = scene.getObjectByName('pedSpr_'+i); if (s) scene.remove(s);
+  const g = scene.getObjectByName('bsg_'+i);
+  if (g) { g.material = g.material.clone(); g.material.color.set(0x22c55e); }
+  totalIncome = calcIncome();
+  window.closeSlotMenu();
+  renderBasePanel();
+};
+window.slotPlaceFrom = function(i) {
+  if (carrying.length === 0) { notify('Nothing to place! Collect brainrots first.','#f59e0b'); return; }
+  const br = carrying.shift();
+  baseSlots[i] = br;
+  const pos = window._baseSP?.[i];
+  if (pos) {
+    const zi = ZONES.findIndex(z => z.id === br.z);
+    const zd = ZONES[zi] || ZONES[0];
+    const rc = RARITY_COLOR[zd.rarity] || '#fff';
+    const tex = makeEmojiTex(br.e, rc, br.mutation);
+    const spr = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true}));
+    spr.scale.set(1.9,1.9,1); spr.position.set(pos.x, 1.6, pos.z);
+    spr.name = 'pedSpr_'+i; scene.add(spr);
+    const gl = scene.getObjectByName('bsg_'+i);
+    if (gl) { gl.material = gl.material.clone(); gl.material.color.set(0xFFD700); }
+  }
+  totalIncome = calcIncome(); renderInv(); renderBasePanel();
+};
+
+function renderBasePanel() {
+  document.getElementById('bpcoins').textContent = coins.toLocaleString();
+  totalIncome = calcIncome();
+  document.getElementById('bpinc').textContent = totalIncome.toLocaleString();
+  const grid = document.getElementById('bgrid'); grid.innerHTML = '';
+
+  baseSlots.forEach((sl, i) => {
+    const d = document.createElement('div');
+    d.className = 'bslot' + (sl ? ' occ' : '');
+
+    if (sl) {
+      const zi = ZONES.findIndex(z => z.id === sl.z);
+      const zd = ZONES[zi] || ZONES[0];
+      const rc = RARITY_COLOR[zd.rarity] || '#FFD700';
+      const lv = sl.upgradeLevel || 0;
+      const nextCost = upgradeCost(zd.rarity, lv);
+      const income = Math.floor(sl.base * (1 + lv) * (sl.mutation ? sl.mutation.incomeBonus : 1));
+      const mutBadge = sl.mutation ? '<span class="bmut">' + sl.mutation.emoji + '</span>' : '';
+      d.innerHTML = sl.e +
+        '<span class="blvl">Lv' + (lv+1) + '</span>' +
+        '<span class="binc" style="color:' + rc + '">+' + income.toLocaleString() + '</span>' +
+        mutBadge;
+      // Click → open upgrade/remove menu
+      d.setAttribute('data-slot', i);
+      d.onclick = function() {
+        const idx = parseInt(this.getAttribute('data-slot'));
+        const slData = baseSlots[idx]; if (!slData) return;
+        const ziD = ZONES.findIndex(z => z.id === slData.z);
+        const zdD = ZONES[ziD] || ZONES[0];
+        const rcD = RARITY_COLOR[zdD.rarity] || '#FFD700';
+        const lvD = slData.upgradeLevel || 0;
+        const incD = Math.floor(slData.base * (1+lvD) * (slData.mutation ? slData.mutation.incomeBonus : 1));
+        const costD = upgradeCost(zdD.rarity, lvD);
+        const mutLine = slData.mutation ? ' ' + slData.mutation.emoji + ' ' + slData.mutation.name : '';
+        window.closeSlotMenu();
+        const menu = document.createElement('div');
+        menu.id = 'slotMenu';
+        menu.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.97);border:2px solid ' + rcD + ';border-radius:14px;padding:18px 16px;z-index:600;width:260px;text-align:center;';
+        menu.innerHTML =
+          '<div style="font-family:Fredoka One,cursive;color:' + rcD + ';font-size:1.1rem;margin-bottom:6px;">' + slData.e + ' ' + (slData.n||'Brainrot') + '</div>' +
+          '<div style="font-size:.68rem;color:rgba(255,255,255,.45);margin-bottom:4px;">[' + zdD.rarity + ']' + mutLine + '</div>' +
+          '<div style="color:#4ade80;font-size:.82rem;margin-bottom:14px;">+' + incD.toLocaleString() + '/sec &nbsp; (Lv' + (lvD+1) + ')</div>' +
+          '<button onclick="slotUpgradeClick(' + idx + ')" style="display:block;width:100%;background:linear-gradient(135deg,#FFD700,#FF8C00);color:#000;border:none;border-radius:10px;padding:10px;font-family:Fredoka One,cursive;cursor:pointer;margin-bottom:7px;">⬆️ Upgrade — ' + costD.toLocaleString() + ' 💰</button>' +
+          '<button onclick="slotRemoveClick(' + idx + ')" style="display:block;width:100%;background:rgba(255,60,60,.3);color:white;border:none;border-radius:10px;padding:10px;font-family:Fredoka One,cursive;cursor:pointer;margin-bottom:7px;">🗑️ Remove</button>' +
+          '<button onclick="closeSlotMenu()" style="display:block;width:100%;background:rgba(255,255,255,.08);color:white;border:none;border-radius:10px;padding:9px;font-family:Fredoka One,cursive;cursor:pointer;">✕ Cancel</button>';
+        document.body.appendChild(menu);
+      };
+    } else {
+      d.innerHTML = '<span style="opacity:.2;font-size:.9rem">+</span>';
+      d.setAttribute('data-slot', i);
+      d.onclick = function() { window.slotPlaceFrom(parseInt(this.getAttribute('data-slot'))); };
+    }
+    grid.appendChild(d);
+  });
+  renderUpgrades();
+}
+
+function renderUpgrades() {
+  ['upglist','shopspeedlist'].forEach(elId=>{
+    const el=document.getElementById(elId); if(!el) return; el.innerHTML='';
+    const from=Math.max(0,speedLevel-1), to=speedLevel+3;
+    for(let i=from;i<=to;i++){
+      const upg=getSpeedUpgrade(i);
+      const bought=speedLevel>i, isNext=speedLevel===i, locked=speedLevel<i;
+      const aff=coins>=upg.cost;
+      const d=document.createElement('div'); d.className='ucard';
+      if(isNext) d.style.border='2px solid #FFD700';
+      if(bought) d.style.opacity='.55';
+      let btn;
+      if(bought) btn='<span style="color:#4ade80;font-weight:900;font-size:.8rem">✅ OWNED</span>';
+      else if(locked) btn='<button class="ubuy locked" style="font-size:.68rem">🔒 Locked</button>';
+      else btn='<button class="ubuy" style="'+(aff?'':'background:rgba(239,68,68,.2);color:rgba(255,150,150,.8);')+'" onclick="buySpeedUpgrade('+i+')">'+(aff?'💰 BUY!':'Need coins')+'</button>';
+      d.innerHTML='<div class="uico">'+upg.icon+'</div><div class="uinf"><div class="unm" style="color:'+(bought?'#9ca3af':isNext?'#FFD700':'white')+'">'+upg.name+(isNext?' ← NEXT':'')+'</div><div class="udsc">'+upg.desc+'</div><div class="ucst" style="color:'+(bought?'#4ade80':'#FFD700')+'">'+(bought?'Active!':'💰 '+upg.cost.toLocaleString())+'</div></div>'+btn;
+      el.appendChild(d);
+    }
+  });
+}
+
+function buySpeedUpgrade(i) {
+  const upg=getSpeedUpgrade(i);
+  if(speedLevel!==i){notify('🔒 Buy previous upgrade first!','#f59e0b');return;}
+  if(coins<upg.cost){notify('💰 Need '+upg.cost.toLocaleString()+' coins!','#ef4444');return;}
+  coins-=upg.cost; speedLevel=i+1; speedMult=upg.mult;
+  notify('⚡ '+upg.name+'! Now at '+upg.mult.toFixed(1)+'x speed!','#FFD700');
+  renderUpgrades(); renderBasePanel(); renderShop(); updateHUD();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SHOP PANEL
+// ═══════════════════════════════════════════════════════════
+function openShop(){document.getElementById('shoppanel').classList.add('open');renderShop();renderUpgrades();}
+function closeShop(){document.getElementById('shoppanel').classList.remove('open');}
+function renderShop() {
+  document.getElementById('spcoins').textContent=coins.toLocaleString();
+  const el=document.getElementById('shoplist'); el.innerHTML='';
+  SHOP_ITEMS.forEach(item=>{
+    const bought=shopBought[item.id]; const aff=coins>=item.cost;
+    const d=document.createElement('div'); d.className='shopcard';
+    let btn;
+    if(bought) btn='<span style="color:#4ade80;font-weight:900;font-size:.8rem">✅ OWNED</span>';
+    else btn='<button class="shopbuy'+(aff?'':' locked')+'" onclick="buyShopItem(\''+item.id+'\')">'+(aff?'BUY!':'Need coins')+'</button>';
+    d.innerHTML='<div class="shopico">'+item.ico+'</div><div class="shopinf"><div class="shopnm">'+item.n+'</div><div class="shopdsc">'+item.d+'</div><div class="shopcst" style="color:'+(bought?'#4ade80':'#FFD700')+'">'+(bought?'Owned!':'💰 '+item.cost.toLocaleString())+'</div></div>'+btn;
+    el.appendChild(d);
+  });
+}
+
+function buyShopItem(id) {
+  const item=SHOP_ITEMS.find(i=>i.id===id); if(!item||shopBought[id]) return;
+  if(coins<item.cost){notify('💰 Need '+item.cost.toLocaleString()+'!','#ef4444');return;}
+  coins-=item.cost; shopBought[id]=true;
+  if(item.a==='carry'){maxCarry=item.v;renderInv();}
+  if(item.a==='magnet') magnetRadius=item.v;
+  if(item.a==='timer') timerBonus+=30;
+  notify('🛒 '+item.n+' purchased!','#c084fc');
+  renderShop(); updateHUD();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  MINIMAP
+// ═══════════════════════════════════════════════════════════
+function updateMinimap() {
+  const mc=document.getElementById('minimap'); if(!mc||mc.style.display==='none') return;
+  const ctx=mc.getContext('2d'); const mW=80,mH=80;
+  ctx.fillStyle='#0f172a'; ctx.fillRect(0,0,mW,mH);
+  const totalZ=TOTAL_ZONES*(ZONE_LEN+ZONE_GAP);
+  const sX=mW/ZONE_WID, sZ=mH/totalZ;
+  zoneBounds.forEach(zb=>{const c='#'+ZONES[zb.zi].fC.toString(16).padStart(6,'0');ctx.fillStyle=c+'88';ctx.fillRect(0,zb.minZ*sZ,mW,(zb.maxZ-zb.minZ)*sZ);});
+  brainrotMeshes.forEach(b=>{if(b.collected)return;const zd=ZONES[b.zi];ctx.fillStyle='#'+zd.bC.toString(16).padStart(6,'0');ctx.beginPath();ctx.arc((b.x+ZONE_WID/2)*sX,b.z*sZ,2,0,Math.PI*2);ctx.fill();});
+  shelterObjects.forEach(s=>{ctx.fillStyle='#06b6d4';ctx.fillRect((s.x+ZONE_WID/2-2)*sX,s.z*sZ-2,4*sX,4);});
+  waves.forEach(w=>{ctx.fillStyle='rgba(59,130,246,.7)';ctx.fillRect((w.x-w.width/2+ZONE_WID/2)*sX,0,w.width*sX,mH);});
+  // Remote players
+  Object.values(remotePlayers).forEach(p=>{ctx.fillStyle='#f87171';ctx.beginPath();ctx.arc((p.x+ZONE_WID/2)*sX,p.z*sZ,3,0,Math.PI*2);ctx.fill();});
+  // Self
+  ctx.fillStyle='#FFD700';ctx.beginPath();ctx.arc((playerBody.x+ZONE_WID/2)*sX,playerBody.z*sZ,3.5,0,Math.PI*2);ctx.fill();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  MULTIPLAYER
+// ═══════════════════════════════════════════════════════════
+function buildWSUrl(input) {
+  if (!input) {
+    // Auto-detect from page URL — works on Render, Glitch, etc
+    const isSecure = location.protocol === 'https:';
+    const host = location.host;
+    if (host.startsWith('localhost') || /^\d+\.\d+\.\d+\.\d+/.test(host)) {
+      return 'ws://' + host.replace(/:\d+$/, '') + ':3000';
+    }
+    return (isSecure ? 'wss://' : 'ws://') + host;
+  }
+  const s = input.trim();
+  if (s.startsWith('ws://') || s.startsWith('wss://')) return s;
+  if (s.includes('.') && !/^\d+\.\d+\.\d+\.\d+/.test(s)) return 'wss://' + s;
+  return 'ws://' + s + ':3000';
+}
+
+function connectWS(serverInput) {
+  const url = buildWSUrl(serverInput);
+  console.log('[WS] Connecting to:', url);
+  try {
+    ws = new WebSocket(url);
+    ws.onopen = () => {
+      notify('🌐 Connected! Playing online 🎮', '#4ade80');
+      ws.send(JSON.stringify({type:'join', name:myName, emoji:'🐧', admin:isAdmin}));
+    };
+    ws.onmessage = (ev) => {
+      let msg; try { msg = JSON.parse(ev.data); } catch { return; }
+      handleWSMsg(msg);
+    };
+    ws.onclose = () => notify('🔌 Disconnected from server', '#ef4444');
+    ws.onerror  = () => {
+      notify('❌ Could not connect — check server URL', '#ef4444');
+      console.warn('[WS] Failed:', url);
+    };
+  } catch(e) { notify('❌ Bad server address: ' + url, '#ef4444'); }
+}
+
+function handleWSMsg(msg) {
+  switch(msg.type){
+    case 'welcome':
+      myId=msg.id;
+      msg.players.forEach(p=>{if(p.id!==myId)addRemotePlayer(p);});
+      break;
+    case 'playerJoined': addRemotePlayer(msg.player); addChatMsg(msg.player.name+' joined!','#4ade80'); break;
+    case 'playerLeft': removeRemotePlayer(msg.id); break;
+    case 'playerMoved': if(remotePlayers[msg.id]){remotePlayers[msg.id].x=msg.x;remotePlayers[msg.id].z=msg.z;remotePlayers[msg.id].yaw=msg.yaw;} break;
+    case 'chat': addChatMsg(msg.name+': '+msg.text); break;
+    case 'worldEvent': activeEvent=msg.event;eventEffectTimer=msg.event.dur||60;showEventBanner(msg.event.name+'\n'+msg.event.desc,'#FFD700'); break;
+    case 'divineSpawn': spawnDivine(); break;
+    case 'mutationEvent': triggerMutationEvent(); break;
+    case 'adminCmd':
+      addChatMsg('[ADMIN] '+msg.from+': '+msg.cmd,'#FFD700');
+      if(msg.cmd==='giveCoins') coins+=1000000;
+      if(msg.cmd==='spawnDivine') spawnDivine();
+      if(msg.cmd==='mutationStorm') triggerMutationEvent();
+      if(msg.cmd==='megaWave'){activeEvent={type:'megaWave'};eventEffectTimer=20;}
+      if(msg.cmd==='speedBoost'){speedMult=Math.max(speedMult,3);setTimeout(()=>speedMult=getSpeedUpgrade(speedLevel).mult,30000);}
+      break;
+  }
+}
+
+function addRemotePlayer(p) {
+  remotePlayers[p.id]=p;
+  // 3D indicator
+  const geo=new THREE.CylinderGeometry(0.4,0.4,1.8,8);
+  const mat=new THREE.MeshLambertMaterial({color:0xf87171});
+  const mesh=new THREE.Mesh(geo,mat);
+  mesh.position.set(p.x||0,0.9,p.z||50);
+  scene.add(mesh);
+  p.mesh=mesh;
+}
+function removeRemotePlayer(id) {
+  if(remotePlayers[id]?.mesh) scene.remove(remotePlayers[id].mesh);
+  delete remotePlayers[id];
+}
+function updateRemotePlayers() {
+  Object.values(remotePlayers).forEach(p=>{
+    if(p.mesh){p.mesh.position.x=p.x||0;p.mesh.position.z=p.z||50;}
+    // Update name tag (DOM)
+    let tag=document.getElementById('ptag_'+p.id);
+    if(!tag){tag=document.createElement('div');tag.className='player-tag';tag.id='ptag_'+p.id;document.body.appendChild(tag);}
+    // Project 3D pos to screen
+    const v=new THREE.Vector3(p.x||0,2.5,p.z||50).project(camera);
+    const sx=(v.x+1)/2*window.innerWidth, sy=(-v.y+1)/2*window.innerHeight;
+    if(v.z>1||sx<0||sx>window.innerWidth){tag.style.display='none';}else{tag.style.display='block';tag.style.left=sx+'px';tag.style.top=sy+'px';tag.textContent=(p.name||p.id);}
+  });
+}
+
+function sendChat(text){if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'chat',text}));addChatMsg(myName+': '+text);}
+function addChatMsg(text,color) {
+  const el=document.getElementById('chatmsgs');
+  const d=document.createElement('div'); d.className='chatmsg';
+  if(color) d.style.color=color;
+  d.textContent=text; el.appendChild(d);
+  if(el.children.length>12) el.removeChild(el.children[0]);
+  el.scrollTop=el.scrollHeight;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  ADMIN
+// ═══════════════════════════════════════════════════════════
+function toggleAdmin(){
+  if(!isAdmin){notify('🔒 Admin access denied!','#ef4444');return;}
+  const p=document.getElementById('adminpanel');
+  const open=p.style.display==='flex';
+  p.style.display=open?'none':'flex';
+  if(!open) populateAdminSelects();
+}
+
+function populateAdminSelects(){
+  ['adminBrainrotPick','adminGivePick'].forEach(id=>{
+    const sel=document.getElementById(id); if(!sel) return;
+    sel.innerHTML='';
+    BRAINROTS.forEach(br=>{
+      const zi=ZONES.findIndex(z=>z.id===br.z);
+      const zd=ZONES[zi]||ZONES[0];
+      const opt=document.createElement('option');
+      opt.value=br.id; opt.textContent=br.e+' '+br.n+' ['+zd.rarity+']';
+      sel.appendChild(opt);
+    });
+    // Add Artherini
+    const udOpt=document.createElement('option');
+    udOpt.value='artherini'; udOpt.textContent='🏹 Artherini Stawpini [ULTRA-DIVINE]';
+    sel.appendChild(udOpt);
+  });
+}
+
+function adminSpawnBrainrot(){
+  const id=document.getElementById('adminBrainrotPick').value;
+  if(id==='artherini'){adminSpawnUltraDivine();return;}
+  const br=BRAINROTS.find(b=>b.id===id); if(!br) return;
+  const zi=ZONES.findIndex(z=>z.id===br.z);
+  if(zi<0) return;
+  const zb=zoneBounds[zi];
+  const bx=(Math.random()-.5)*(ZONE_WID-16);
+  const bz=zb?(zb.minZ+8+Math.random()*(ZONE_LEN-16)):60;
+  spawnBrainrot3d(br,bx,bz,zi,null);
+  notify('👑 Spawned '+br.e+' '+br.n,'#FFD700');
+}
+
+function adminGiveToBase(){
+  const id=document.getElementById('adminGivePick').value;
+  if(id==='artherini'){
+    const br=BRAINROTS.find(b=>b.id==='artherini');
+    if(br){const empty=baseSlots.findIndex(s=>s===null);if(empty>=0){window.slotPlaceFrom_direct(br,empty);notify('🌠 Artherini placed in base!','#ffffff');}else notify('Base full!','#ef4444');}
+    return;
+  }
+  const br=BRAINROTS.find(b=>b.id===id); if(!br) return;
+  const carried={...br,upgradeLevel:0,mutation:null};
+  carrying.push(carried);
+  renderInv();
+  notify('👑 '+br.e+' '+br.n+' added to inventory!','#FFD700');
+}
+
+function adminFillBase(){
+  const allBrs=[...BRAINROTS,{id:'artherini',n:'Artherini Stawpini',e:'🏹',z:'ultradivine',base:999999999,isUltraDivine:true}];
+  baseSlots.forEach((sl,i)=>{
+    if(sl) return;
+    const br=allBrs[i%allBrs.length];
+    const carried={...br,upgradeLevel:0,mutation:null};
+    baseSlots[i]=carried;
+    const pos=window._baseSP?.[i];
+    if(pos){
+      const zi=ZONES.findIndex(z=>z.id===br.z); const zd=ZONES[zi]||{rarity:'ULTRA-DIVINE'};
+      const rc=RARITY_COLOR[zd.rarity]||'#ffffff';
+      const tex=makeEmojiTex(br.e,rc,null);
+      const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true}));
+      spr.scale.set(1.9,1.9,1); spr.position.set(pos.x,1.6,pos.z); spr.name='pedSpr_'+i; scene.add(spr);
+      const gl=scene.getObjectByName('bsg_'+i); if(gl){gl.material=gl.material.clone();gl.material.color.set(0xffffff);}
+    }
+  });
+  totalIncome=calcIncome(); notify('💥 Base filled with every brainrot!','#FFD700'); renderBasePanel();
+}
+
+// Helper to place directly into base slot
+window.slotPlaceFrom_direct=function(br,i){
+  baseSlots[i]={...br,upgradeLevel:0,mutation:null};
+  const pos=window._baseSP?.[i];
+  if(pos){
+    const zi=ZONES.findIndex(z=>z.id===br.z); const zd=ZONES[zi]||{rarity:'ULTRA-DIVINE'};
+    const rc=RARITY_COLOR[zd.rarity]||'#ffffff';
+    const tex=makeEmojiTex(br.e,rc,null);
+    const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true}));
+    spr.scale.set(1.9,1.9,1); spr.position.set(pos.x,1.6,pos.z); spr.name='pedSpr_'+i; scene.add(spr);
+    const gl=scene.getObjectByName('bsg_'+i); if(gl){gl.material=gl.material.clone();gl.material.color.set(0xffffff);}
+  }
+  totalIncome=calcIncome(); renderBasePanel();
+};
+
+function adminSpawnUltraDivine(){
+  const br={id:'artherini',n:'Artherini Stawpini',e:'🏹',z:'ultradivine',base:999999999,isUltraDivine:true,timed:true,explodeTime:180};
+  // Spawn in divine zone if exists, else near player
+  const zi=ZONES.findIndex(z=>z.id==='ultradivine');
+  const spawnZi=zi>=0?zi:ZONES.findIndex(z=>z.id==='divine');
+  const zb=spawnZi>=0?zoneBounds[spawnZi]:null;
+  const bx=(Math.random()-.5)*(ZONE_WID-20);
+  const bz=zb?(zb.minZ+20+Math.random()*(ZONE_LEN-40)):playerBody.z+10;
+  spawnBrainrot3d(br,bx,bz,Math.max(0,spawnZi),null);
+  showEventBanner('🌠 ARTHERINI STAWPINI APPEARED!\n🏹 ULTRA-DIVINE • 999,999,999/sec\n⏱ 180s before it EXPLODES!','#ffffff');
+  notify('🌠 Ultra-Divine Artherini Stawpini spawned!','#ffffff');
+}
+
+function adminCmd(cmd) {
+  if(!isAdmin) return;
+  if(cmd==='giveCoins') coins+=1000000;
+  if(cmd==='spawnDivine') spawnDivine();
+  if(cmd==='mutationStorm') triggerMutationEvent();
+  if(cmd==='coinSurge'){activeEvent={type:'coinSurge',name:'💰 COIN SURGE',desc:'2x income!'};eventEffectTimer=60;}
+  if(cmd==='speedFrenzy'){activeEvent={type:'speedFrenzy',name:'⚡ SPEED FRENZY',desc:'2x speed!'};eventEffectTimer=30;}
+  if(cmd==='megaWave'){activeEvent={type:'megaWave',name:'🌊 MEGA WAVE',desc:''};eventEffectTimer=20;}
+  if(cmd==='speedBoost'){speedMult=Math.max(speedMult,5);setTimeout(()=>speedMult=getSpeedUpgrade(speedLevel).mult||1,30000);}
+  notify('👑 Admin: '+cmd,'#FFD700');
+  if(ws&&ws.readyState===1) ws.send(JSON.stringify({type:'adminCmd',cmd}));
+}
+
+// ── SPIN WHEEL ──────────────────────────────────────────────
+const WHEEL_SEGMENTS=[
+  {label:'🌠 Ultra-Divine!', prob:0.005, color:'#ffffff', type:'ultradivine'},
+  {label:'✨ DIVINE',        prob:0.05,  color:'#FFD700', type:'divine'},
+  {label:'💥 Ultra-Secret',  prob:0.10,  color:'#ff6600', type:'ultra'},
+  {label:'💰 500K',          prob:0.05,  color:'#22c55e', type:'coins', amt:500000},
+  {label:'💰 1M',            prob:0.07,  color:'#4ade80', type:'coins', amt:1000000},
+  {label:'💰 2M',            prob:0.08,  color:'#34d399', type:'coins', amt:2000000},
+  {label:'💰 5M',            prob:0.06,  color:'#10b981', type:'coins', amt:5000000},
+  {label:'💰 10M',           prob:0.04,  color:'#059669', type:'coins', amt:10000000},
+  {label:'💰 100K',          prob:0.12,  color:'#6ee7b7', type:'coins', amt:100000},
+  {label:'💰 50K',           prob:0.12,  color:'#a7f3d0', type:'coins', amt:50000},
+  {label:'💰 10K',           prob:0.13,  color:'#bbf7d0', type:'coins', amt:10000},
+  {label:'💰 1K',            prob:0.125, color:'#d1fae5', type:'coins', amt:1000},
+];
+let wheelSpinning=false, wheelAngle=0;
+function openWheel(){
+  document.getElementById('wheelOverlay').style.display='flex';
+  document.getElementById('wheelResult').textContent='';
+  document.getElementById('wheelSpinBtn').disabled=false;
+  drawWheel(wheelAngle);
+}
+function closeWheel(){document.getElementById('wheelOverlay').style.display='none';}
+function drawWheel(angle){
+  const cv=document.getElementById('wheelCanvas');
+  const ctx=cv.getContext('2d');
+  const cx=140,cy=140,r=130;
+  ctx.clearRect(0,0,280,280);
+  const total=WHEEL_SEGMENTS.reduce((s,seg)=>s+seg.prob,0);
+  let a=angle;
+  WHEEL_SEGMENTS.forEach(seg=>{
+    const sweep=(seg.prob/total)*Math.PI*2;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,a,a+sweep); ctx.closePath();
+    ctx.fillStyle=seg.color; ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,0.3)'; ctx.lineWidth=2; ctx.stroke();
+    // Label
+    const mid=a+sweep/2;
+    ctx.save(); ctx.translate(cx+Math.cos(mid)*(r*0.65),cy+Math.sin(mid)*(r*0.65));
+    ctx.rotate(mid+Math.PI/2); ctx.fillStyle='rgba(0,0,0,0.85)';
+    ctx.font='bold 9px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(seg.label,0,0); ctx.restore();
+    a+=sweep;
+  });
+  // Center circle
+  ctx.beginPath(); ctx.arc(cx,cy,18,0,Math.PI*2);
+  ctx.fillStyle='#1a1a2e'; ctx.fill();
+  ctx.strokeStyle='#FFD700'; ctx.lineWidth=3; ctx.stroke();
+  ctx.fillStyle='#FFD700'; ctx.font='bold 14px sans-serif';
+  ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('🎰',cx,cy);
+}
+function spinWheel(){
+  if(wheelSpinning) return;
+  wheelSpinning=true;
+  document.getElementById('wheelSpinBtn').disabled=true;
+  document.getElementById('wheelResult').textContent='';
+  // Pick result
+  const rand=Math.random();
+  let cumul=0, result=WHEEL_SEGMENTS[WHEEL_SEGMENTS.length-1];
+  for(const seg of WHEEL_SEGMENTS){cumul+=seg.prob;if(rand<cumul){result=seg;break;}}
+  // Target angle: land on that segment
+  const total=WHEEL_SEGMENTS.reduce((s,seg)=>s+seg.prob,0);
+  let segStart=0;
+  for(let i=0;i<WHEEL_SEGMENTS.length;i++){
+    if(WHEEL_SEGMENTS[i]===result) break;
+    segStart+=WHEEL_SEGMENTS[i].prob/total;
+  }
+  const segMid=(segStart+result.prob/total/2)*Math.PI*2;
+  // Pointer is at top (-PI/2), we want segMid to land there
+  const fullSpins=(6+Math.floor(Math.random()*4))*Math.PI*2;
+  const targetAngle=fullSpins+(-Math.PI/2-segMid-wheelAngle);
+  const startAngle=wheelAngle, duration=4000, startTime=performance.now();
+  function animate(now){
+    const t=Math.min(1,(now-startTime)/duration);
+    const ease=1-Math.pow(1-t,4);
+    wheelAngle=startAngle+targetAngle*ease;
+    drawWheel(wheelAngle);
+    if(t<1){requestAnimationFrame(animate);}else{
+      wheelSpinning=false;
+      wheelAngle=startAngle+targetAngle;
+      applyWheelResult(result);
+    }
+  }
+  requestAnimationFrame(animate);
+}
+function applyWheelResult(seg){
+  const el=document.getElementById('wheelResult');
+  if(seg.type==='coins'){
+    coins+=seg.amt;
+    el.innerHTML='<span style="color:'+seg.color+';font-size:1.2rem;">'+seg.label+' coins!</span>';
+    notify('🎰 You won '+seg.amt.toLocaleString()+' coins!','#FFD700');
+  } else if(seg.type==='ultra'){
+    spawnUltra();
+    el.innerHTML='<span style="color:#ff6600;font-size:1.2rem;">💥 Ultra-Secret spawned!</span>';
+    notify('🎰 Ultra-Secret brainrot spawned!','#ff6600');
+  } else if(seg.type==='divine'){
+    spawnDivine();
+    el.innerHTML='<span style="color:#FFD700;font-size:1.3rem;">✨ DIVINE brainrot spawned!</span>';
+    notify('🎰 DIVINE brainrot spawned!','#FFD700');
+  } else if(seg.type==='ultradivine'){
+    adminSpawnUltraDivine();
+    el.innerHTML='<span style="color:#fff;font-size:1.4rem;text-shadow:0 0 20px white;">🌠 ULTRA-DIVINE!!! 🌠</span>';
+    notify('🌠🌠 ULTRA-DIVINE! Artherini Stawpini appeared!!!','#ffffff');
+  }
+  document.getElementById('wheelSpinBtn').disabled=false;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  START
+// ═══════════════════════════════════════════════════════════
+function startGame() {
+  myName=document.getElementById('nameInput').value.trim()||'Player';
+  const serverIP=document.getElementById('serverInput').value.trim();
+  const adminCode=document.getElementById('adminInput').value.trim();
+  isAdmin=adminCode===ADMIN_CODE;
+  document.getElementById('home').classList.remove('on');
+  document.getElementById('hud').style.display='block';
+  document.getElementById('xhair').style.display='block';
+  document.getElementById('ctrlwrap').style.display='flex';
+  document.getElementById('minimap').style.display='block';
+  document.getElementById('shiftlockbtn').style.display='block';
+  if(isAdmin){document.getElementById('adminbadge').style.display='flex';document.getElementById('badmin').style.display='block';}
+  if(!renderer) initThree();
+  setupControls();
+  gameActive=true;
+  renderInv(); updateHUD();
+  // Always try to connect — auto-detects Render/local/IP
+  connectWS(serverIP);
+  setTimeout(()=>notify('🔒 Press SHIFT to lock mouse & turn!','#06b6d4'), 1000);
+  setTimeout(()=>notify('🐌 Very slow! Walk into the SHOP building or press F to upgrade!','#f59e0b'), 4000);
+  if(isAdmin) setTimeout(()=>notify('👑 Admin active! Press P for Admin Panel','#FFD700'), 7000);
+  requestAnimationFrame(gameLoop);
+}
+
+function goHome(){gameActive=false;document.getElementById('goscreen').classList.remove('on');document.getElementById('home').classList.add('on');}
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "brainrot-escape-server",
+  "version": "1.0.0",
+  "description": "Local network server for Brainrot Escape 3D",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "install-deps": "npm install ws"
+  },
+  "dependencies": {
+    "ws": "^8.16.0"
+  }
+}
